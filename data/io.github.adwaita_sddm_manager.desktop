@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Adwaita SDDM Manager
+Comment=Configure the Adwaita Tahoe SDDM login screen
+Exec=adwaita-sddm-manager
+Icon=preferences-system
+Terminal=false
+Categories=Settings;DesktopSettings;Utility;
+StartupNotify=true
