@@ -91,6 +91,8 @@ def serialize_theme_config(settings):
     values.extend([
         ("showClock", lock["clock_enabled"]),
         ("clockSize", lock["clock_size"]),
+        ("clockStretch", lock["clock_stretch"]),
+        ("clockThickness", lock["clock_thickness"]),
         ("showUserPictures", user["enabled"]),
         ("avatarSize", user["size"]),
         ("showRestart", power["restart"]),

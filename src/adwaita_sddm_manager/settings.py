@@ -11,6 +11,8 @@ DEFAULTS = {
         "wallpaper": "",
         "clock_enabled": True,
         "clock_size": 100,
+        "clock_stretch": 240,
+        "clock_thickness": 17,
     },
     "user_picture": {
         "enabled": True,
@@ -48,7 +50,10 @@ class SettingsStore:
         old_power = loaded.get("power_options", {})
 
         if isinstance(old_lock, dict):
-            for key in ("wallpaper", "clock_enabled", "clock_size"):
+            for key in (
+                "wallpaper", "clock_enabled", "clock_size",
+                "clock_stretch", "clock_thickness",
+            ):
                 if key in old_lock:
                     result["lock_screen"][key] = old_lock[key]
 

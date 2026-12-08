@@ -27,13 +27,17 @@ ColumnLayout {
     spacing: 2
 
     property int clockSize: 100
+    property int clockStretch: 240      // digit height, percent of clockSize
+    property int clockThickness: 17     // stroke width, percent of clockSize
+    property real maxDigitHeight: 400
+    property date now: new Date()
         FontLoader {
         id: fontbold
         source: "../fonts/SFUIText-Semibold.otf"
     }
     readonly property bool softwareRendering: GraphicsInfo.api === GraphicsInfo.Software
     Label {
-        text: Qt.formatDateTime(new Date(), "dddd, MMMM d")
+        text: Qt.formatDateTime(now, "dddd, MMMM d")
         color: "white"
         opacity: 0.5
         style: softwareRendering ? Text.Outline : Text.Normal
@@ -45,17 +49,21 @@ ColumnLayout {
         font.family: fontbold.name
 
     }
-    Label {
-        text: Qt.formatDateTime(new Date(), "hh:mm")
-        color: "white"
+    TallDigits {
+        time: Qt.formatDateTime(now, "HH:mm")
+        digitWidth: clockSize * 0.7
+        digitHeight: Math.max(digitWidth * 2,
+                              Math.min(clockSize * clockStretch / 100, maxDigitHeight))
+        thickness: clockSize * clockThickness / 100
         opacity: 0.5
-        style: softwareRendering ? Text.Outline : Text.Normal
-        styleColor: softwareRendering ? ColorScope.backgroundColor : "transparent" //no outline, doesn't matter
-        font.pointSize: clockSize
-        font.bold: true
         Layout.alignment: Qt.AlignHCenter
-        font.family: fontbold.name
-
+        Layout.topMargin: thickness
+    }
+    Timer {
+        interval: 1000
+        running: true
+        repeat: true
+        onTriggered: now = new Date()
     }
     Plasma5Support.DataSource {
         id: timeSource

@@ -409,7 +409,7 @@ class MainWindow(Adw.ApplicationWindow):
             clock = self._group(
                 page,
                 "Clock",
-                "Adjust the size of the clock displayed by MacTahoe.",
+                "Adjust the size and shape of the clock digits.",
             )
 
             row = Adw.ActionRow()
@@ -437,7 +437,34 @@ class MainWindow(Adw.ApplicationWindow):
             row.add_suffix(spin)
             clock.add(row)
 
+            for key, title, subtitle, minimum, maximum in (
+                ("clock_stretch", "Digit height",
+                 "Percent of clock size; limited on short screens", 140, 400),
+                ("clock_thickness", "Digit thickness",
+                 "Percent of clock size", 8, 24),
+            ):
+                self._spin_row(clock, title, subtitle, key, minimum, maximum)
+
             return page
+
+    def _spin_row(self, group, title, subtitle, key, minimum, maximum):
+        row = Adw.ActionRow()
+        row.set_title(title)
+        row.set_subtitle(subtitle)
+        adjustment = Gtk.Adjustment.new(
+            float(self.settings.get("lock_screen", key)),
+            minimum, maximum, 1.0, 10.0, 0.0,
+        )
+        spin = Gtk.SpinButton.new(adjustment, 1.0, 0)
+        spin.set_valign(Gtk.Align.CENTER)
+        spin.connect(
+            "value-changed",
+            lambda widget: self.settings.set(
+                "lock_screen", key, widget.get_value_as_int()
+            ),
+        )
+        row.add_suffix(spin)
+        group.add(row)
 
     def _user_picture_page(self):
         page = self._page(
