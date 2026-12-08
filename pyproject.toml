@@ -16,5 +16,32 @@ adwaita-sddm-manager-apply-helper = "adwaita_sddm_manager.apply_helper:main"
 [tool.setuptools]
 package-dir = {"" = "src"}
 
+[tool.setuptools.data-files]
+"share/adwaita-sddm-manager/theme/mactahoe" = [
+  "theme/mactahoe/Main.qml",
+  "theme/mactahoe/SessionButton.qml",
+  "theme/mactahoe/metadata.desktop",
+  "theme/mactahoe/theme.conf",
+  "theme/mactahoe/theme.conf.user",
+  "theme/mactahoe/background.jpg",
+  "theme/mactahoe/background.jpg.original",
+  "theme/mactahoe/screenshot.png",
+]
+"share/adwaita-sddm-manager/theme/mactahoe/components" = [
+  "theme/mactahoe/components/*.qml",
+]
+"share/adwaita-sddm-manager/theme/mactahoe/face" = [
+  "theme/mactahoe/face/*",
+]
+"share/adwaita-sddm-manager/theme/mactahoe/faces" = [
+  "theme/mactahoe/faces/*",
+]
+"share/adwaita-sddm-manager/theme/mactahoe/fonts" = [
+  "theme/mactahoe/fonts/*",
+]
+"share/adwaita-sddm-manager/theme/mactahoe/images" = [
+  "theme/mactahoe/images/*",
+]
+
 [tool.setuptools.packages.find]
 where = ["src"]
