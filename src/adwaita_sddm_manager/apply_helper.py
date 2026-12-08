@@ -38,6 +38,12 @@ class ApplyFailure(RuntimeError):
     """A safe apply operation could not be completed."""
 
 
+def _set_root_ownership(path):
+    """Set system ownership when privileged; keep pure helper tests unprivileged."""
+    if os.geteuid() == 0:
+        _set_root_ownership(path)
+
+
 def _require_root():
     if os.geteuid() != 0:
         raise ApplyFailure("This helper must be launched through pkexec.")
@@ -121,7 +127,7 @@ def _copy_theme_tree(source, destination):
             target = output_dir / filename
             shutil.copyfile(item, target)
             os.chmod(target, 0o644)
-            os.chown(target, 0, 0)
+            _set_root_ownership(target)
         os.chmod(output_dir, 0o755)
         os.chown(output_dir, 0, 0)
 
@@ -152,7 +158,7 @@ def _copy_wallpaper(settings, staging, uid):
     destination = staging / destination_name
     shutil.copyfile(source, destination)
     os.chmod(destination, 0o644)
-    os.chown(destination, 0, 0)
+    _set_root_ownership(destination)
 
     # The greeter runs as the sddm account; never point it into the user's home.
     theme_settings = json.loads(json.dumps(settings))
@@ -331,7 +337,7 @@ def apply(source, settings_json):
         _write_managed_metadata(staging)
 
         os.chmod(staging, 0o755)
-        os.chown(staging, 0, 0)
+        _set_root_ownership(staging)
         os.replace(staging, THEME_TARGET)
 
         _atomic_write(
