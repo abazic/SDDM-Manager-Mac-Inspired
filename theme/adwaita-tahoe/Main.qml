@@ -11,9 +11,21 @@ Rectangle {
 
     property string wallpaperPath: config.stringValue("wallpaper")
     property string loginPresentation: config.stringValue("loginPresentation")
-    property string selectedUser: userModel.lastUser
+    property string clockPosition: config.stringValue("clockPosition")
+    property string currentTime: Qt.formatTime(new Date(), "h:mm")
+    property string currentDate: Qt.formatDate(new Date(), "dddd, d MMMM")
     property string statusMessage: ""
     property bool loginBusy: false
+    property string avatarSource: ""
+
+    function updateAvatar() {
+        if (userModel.count > 0 && userBox.currentIndex >= 0) {
+            const user = userModel.get(userBox.currentIndex)
+            avatarSource = user && user.icon ? user.icon : ""
+        } else {
+            avatarSource = ""
+        }
+    }
 
     function attemptLogin() {
         if (usernameField.text.trim().length === 0) {
@@ -52,6 +64,7 @@ Rectangle {
             return Image.PreserveAspectCrop
         }
         asynchronous: true
+        cache: false
         visible: root.wallpaperPath.length > 0
     }
 
@@ -60,20 +73,12 @@ Rectangle {
         color: "#660b1019"
     }
 
-    ColumnLayout {
-        anchors.centerIn: parent
-        width: Math.min(parent.width - 48, 440)
-        spacing: 18
-
-        ColumnLayout {
-            Layout.alignment: Qt.AlignHCenter
+    Component {
+        id: clockContent
+        Column {
             spacing: 4
-            visible: config.boolValue("clockEnabled")
-                     && config.stringValue("clockPosition") === "center"
-
             Text {
-                id: clockText
-                Layout.alignment: Qt.AlignHCenter
+                anchors.horizontalCenter: parent.horizontalCenter
                 color: "white"
                 font.family: config.stringValue("clockFont")
                 font.pixelSize: config.intValue("clockSize")
@@ -84,14 +89,42 @@ Rectangle {
                     if (weight === "normal") return Font.Normal
                     return Font.Light
                 }
-                text: Qt.formatTime(new Date(), "h:mm")
+                text: root.currentTime
             }
             Text {
-                Layout.alignment: Qt.AlignHCenter
+                anchors.horizontalCenter: parent.horizontalCenter
                 color: "#e8eaf0"
                 font.pixelSize: 18
-                text: Qt.formatDate(new Date(), "dddd, d MMMM")
+                text: root.currentDate
             }
+        }
+    }
+
+    Loader {
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.top: parent.top
+        anchors.topMargin: 52
+        sourceComponent: clockContent
+        visible: config.boolValue("clockEnabled") && root.clockPosition === "top"
+    }
+
+    Loader {
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 52
+        sourceComponent: clockContent
+        visible: config.boolValue("clockEnabled") && root.clockPosition === "bottom"
+    }
+
+    ColumnLayout {
+        anchors.centerIn: parent
+        width: Math.min(parent.width - 48, 440)
+        spacing: 18
+
+        Loader {
+            Layout.alignment: Qt.AlignHCenter
+            sourceComponent: clockContent
+            visible: config.boolValue("clockEnabled") && root.clockPosition === "center"
         }
 
         Rectangle {
@@ -107,6 +140,27 @@ Rectangle {
                 anchors.fill: parent
                 anchors.margins: 24
                 spacing: 14
+
+                Image {
+                    Layout.alignment: Qt.AlignHCenter
+                    source: root.avatarSource
+                    visible: config.boolValue("showUserPictures")
+                             && root.loginPresentation === "User list"
+                             && root.avatarSource.length > 0
+                    sourceSize.width: 88
+                    sourceSize.height: 88
+                    width: 88
+                    height: 88
+                    fillMode: Image.PreserveAspectCrop
+                    asynchronous: true
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: width / 2
+                        color: "transparent"
+                        border.color: "#88ffffff"
+                        border.width: 2
+                    }
+                }
 
                 Text {
                     Layout.alignment: Qt.AlignHCenter
@@ -135,9 +189,12 @@ Rectangle {
                     textRole: "name"
                     currentIndex: userModel.lastIndex >= 0 ? userModel.lastIndex : 0
                     onActivated: {
-                        if (currentIndex >= 0)
-                            usernameField.text = userModel.get(currentIndex).name
+                        if (currentIndex >= 0) {
+                            usernameField.text = currentText
+                            root.updateAvatar()
+                        }
                     }
+                    onCurrentIndexChanged: root.updateAvatar()
                 }
 
                 TextField {
@@ -222,6 +279,11 @@ Rectangle {
         interval: 1000
         running: true
         repeat: true
-        onTriggered: clockText.text = Qt.formatTime(new Date(), "h:mm")
+        onTriggered: {
+            root.currentTime = Qt.formatTime(new Date(), "h:mm")
+            root.currentDate = Qt.formatDate(new Date(), "dddd, d MMMM")
+        }
     }
+
+    Component.onCompleted: updateAvatar()
 }
