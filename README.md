@@ -368,16 +368,16 @@ Do not use the development command to apply system changes. During UI developmen
 - [x] Follow GNOME light/dark, accent-color, and high-contrast preferences using Libadwaita defaults.
 - [ ] Establish final Tahoe-inspired visual polish while preserving GNOME accessibility.
 
-The UI foundation now includes local wallpaper selection, an in-app image preview, and clock-size persistence. A pure-Python theme settings contract now validates values before they can reach a future preview/apply service. These settings still do not modify SDDM: the QML theme, apply backend, wallpaper installation into a greeter-readable path, and isolated SDDM live preview remain future milestones.
+The UI foundation includes local wallpaper selection, an in-app image preview, and clock-size persistence. A pure-Python settings contract validates values before they reach future preview/apply services. The first Adwaita Tahoe QML bundle now exists and uses the documented SDDM greeter context objects for login, session selection, and supported power actions. It is an early implementation scaffold: it has not yet been validated with `sddm-greeter-qt6`, and several settings (including avatar visibility and clock placement) are not fully implemented. The app still does not install the theme or modify system SDDM configuration.
 
 ### Phase 2 — Bundled SDDM theme
 - [x] Define a versioned, validated Python settings contract shared by future UI, preview, and apply services.
 - [x] Add unit tests for defaults, legacy UI settings, enum allowlists, type checks, and bounds.
-- [ ] Create the Adwaita Tahoe QML theme.
-- [ ] Implement wallpaper and display modes.
-- [ ] Implement clock controls.
+- [x] Add the initial Qt 6 / QML theme bundle (`Main.qml`, `metadata.desktop`, and `theme.conf`).
+- [ ] Complete and validate wallpaper loading and display modes.
+- [ ] Complete clock placement, font, weight, and size controls.
 - [ ] Implement message display.
-- [ ] Implement user list and username/password presentation.
+- [ ] Complete user list and username/password presentation, including avatar visibility.
 - [ ] Implement supported power actions.
 - [ ] Verify authentication and keyboard behavior with SDDM.
 
