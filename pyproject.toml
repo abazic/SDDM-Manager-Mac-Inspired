@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "adwaita-sddm-manager"
+version = "0.1.0"
+description = "A GNOME-native settings app for the Adwaita Tahoe SDDM theme"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+adwaita-sddm-manager = "adwaita_sddm_manager.main:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
