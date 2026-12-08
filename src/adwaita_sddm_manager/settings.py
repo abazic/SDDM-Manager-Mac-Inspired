@@ -5,11 +5,17 @@ import os
 from pathlib import Path
 
 DEFAULTS = {
+    "schema_version": 1,
     "lock_screen": {
         "wallpaper": "",
         "wallpaper_mode": "Fill",
         "clock_enabled": True,
+        "clock_position": "center",
+        "clock_font": "system-ui",
+        "clock_weight": "light",
         "clock_size": 92,
+        "message_enabled": False,
+        "message": "",
     },
     "user_picture": {"enabled": True},
     "login_options": {"presentation": "User list"},
