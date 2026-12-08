@@ -29,10 +29,12 @@ jobs:
         run: |
           useradd --create-home builder
           chown -R builder:builder "$GITHUB_WORKSPACE"
+          install -d -o builder -g builder /home/builder
+          HOME=/home/builder git config --global \
+            url."https://x-access-token:${GITHUB_TOKEN}@github.com/".insteadOf \
+            "https://github.com/"
           su builder -s /bin/bash -c \
-            'git config --global url."https://x-access-token:${GITHUB_TOKEN}@github.com/".insteadOf "https://github.com/" &&
-             cd "$GITHUB_WORKSPACE/packaging/arch" &&
-             makepkg --noconfirm --cleanbuild --nodeps'
+            "cd '$GITHUB_WORKSPACE/packaging/arch' && makepkg --noconfirm --cleanbuild --nodeps"
 
       - name: Verify package contents
         run: |
