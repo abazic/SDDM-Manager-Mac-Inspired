@@ -254,6 +254,14 @@ def _remove_path(path):
 def _backup_current_state():
     if THEME_TARGET.is_symlink() or CONFIG_TARGET.is_symlink():
         raise ApplyFailure("Refusing to replace a symbolic-link managed target.")
+    if THEME_TARGET.exists():
+        info = THEME_TARGET.lstat()
+        if not stat.S_ISDIR(info.st_mode) or info.st_uid != 0:
+            raise ApplyFailure("Existing managed theme is not a root-owned directory.")
+    if CONFIG_TARGET.exists():
+        info = CONFIG_TARGET.lstat()
+        if not stat.S_ISREG(info.st_mode) or info.st_uid != 0:
+            raise ApplyFailure("Existing managed SDDM config is not a root-owned file.")
 
     stamp = f"{time.time_ns()}"
     backup = BACKUP_ROOT / stamp
@@ -269,7 +277,7 @@ def _backup_current_state():
             shutil.copy2(CONFIG_TARGET, backup / "sddm.conf")
             os.chmod(backup / "sddm.conf", 0o600)
         (backup / "state.json").write_text(
-            json.dumps(state) + "\\n", encoding="utf-8"
+            json.dumps(state) + "\n", encoding="utf-8"
         )
         os.chmod(backup / "state.json", 0o600)
         return backup, state
