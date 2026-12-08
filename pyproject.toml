@@ -11,6 +11,7 @@ dependencies = []
 
 [project.scripts]
 adwaita-sddm-manager = "adwaita_sddm_manager.main:main"
+adwaita-sddm-manager-apply-helper = "adwaita_sddm_manager.apply_helper:main"
 
 [tool.setuptools]
 package-dir = {"" = "src"}
