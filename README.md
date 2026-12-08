@@ -88,11 +88,15 @@ The application should:
 - A compact sidebar or Adw.NavigationSplitView-style layout.
 - Rounded preview surfaces and restrained translucent/glass-inspired layers.
 - Light and dark appearance following the GNOME system preference.
+- System accent color and high-contrast preference through Libadwaita.
+- No hard-coded light/dark palettes or forced application theme.
 - Clear typography, spacing, and keyboard navigation.
 - No imitation of macOS window controls that conflicts with GNOME conventions.
 - No custom CSS that makes controls inaccessible or unreadable.
 
 The **login screen theme** may use a stronger Tahoe-inspired visual treatment (blur-like panels, translucent surfaces, large clock, and wallpaper composition). The settings app itself remains GTK 4 / Libadwaita.
+
+**Theme-following behavior:** the app follows GNOME's light/dark preference, system accent color, and high-contrast mode using standard Libadwaita widgets and style APIs. It does not promise to reproduce arbitrary third-party GTK theme CSS: Libadwaita intentionally provides its own consistent widget styling. The app must not force a custom dark/light palette or hard-code accent colors.
 
 ### Navigation
 
@@ -359,10 +363,12 @@ Do not use the development command to apply system changes. During UI developmen
 - [x] Build the Libadwaita main window and navigation.
 - [x] Add Lock Screen, User Picture, Login Options, and Power Options prototype pages.
 - [x] Add a user-owned JSON settings store for the prototype controls.
-- [ ] Implement wallpaper file selection and clock typography controls.
-- [ ] Establish the final Tahoe-inspired visual language while preserving GNOME accessibility.
+- [x] Add wallpaper file selection and clear action.
+- [x] Add a bounded clock-size control.
+- [x] Follow GNOME light/dark, accent-color, and high-contrast preferences using Libadwaita defaults.
+- [ ] Establish final Tahoe-inspired visual polish while preserving GNOME accessibility.
 
-The initial UI foundation is committed. It is a prototype: controls persist locally, but they do not yet modify SDDM or launch the live preview.
+The UI foundation now includes local wallpaper selection and clock-size persistence. These settings still do not modify SDDM: the apply backend, wallpaper installation into a greeter-readable path, and live preview remain future milestones.
 
 ### Phase 2 — Bundled SDDM theme
 - [ ] Create the Adwaita Tahoe QML theme.
