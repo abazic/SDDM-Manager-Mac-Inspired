@@ -32,15 +32,18 @@ package-dir = {"" = "src"}
 ]
 "share/adwaita-sddm-manager/theme/mactahoe/face" = [
   "theme/mactahoe/face/*",
+  "theme/mactahoe/face/.face.icon",
 ]
 "share/adwaita-sddm-manager/theme/mactahoe/faces" = [
   "theme/mactahoe/faces/*",
+  "theme/mactahoe/faces/.face.icon",
 ]
 "share/adwaita-sddm-manager/theme/mactahoe/fonts" = [
   "theme/mactahoe/fonts/*",
 ]
 "share/adwaita-sddm-manager/theme/mactahoe/images" = [
   "theme/mactahoe/images/*",
+  "theme/mactahoe/images/.face.icon",
 ]
 
 [tool.setuptools.packages.find]
