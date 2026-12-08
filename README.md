@@ -161,6 +161,31 @@ Preview is required and must never alter the live SDDM setup.
 
 Verify the exact greeter executable, options, and runtime behavior on the target SDDM package. If test mode is unavailable or unsafe, report the limitation; never fall back to modifying or restarting the live display manager.
 
+## Apply implementation
+
+The Apply action uses a fixed, application-owned helper at
+`/usr/bin/adwaita-sddm-manager-apply-helper`, launched through `pkexec`.
+It does not invoke a shell or accept arbitrary destination paths.
+
+The helper installs the bundled theme as
+`/usr/share/sddm/themes/adwaita-sddm-manager-tahoe`, writes only
+`/etc/sddm.conf.d/zzzzzzzz-adwaita-sddm-manager.conf`, and stores the
+previous managed theme/configuration under
+`/var/lib/adwaita-sddm-manager/backups/`. A custom wallpaper is copied into
+the managed theme so the SDDM greeter does not need access to a user's home
+directory. The Restore Previous action reverts the last saved apply state.
+
+The helper deliberately refuses to apply when a later SDDM configuration
+source (including `/etc/sddm.conf`) overrides `Theme.Current`. Resolve that
+conflict explicitly instead of silently editing unrelated configuration.
+Applying changes does not restart SDDM. The new theme is selected on the next
+SDDM start.
+
+For a system installation, install the project with the theme data files and
+console entry point under the system prefix (normally `/usr`). The helper
+must be root-owned and not group/world writable; the app refuses to execute a
+helper that does not meet those checks. Do not run the GTK application as root.
+
 ## Apply, activation, and rollback
 
 Applying changes is a separate, explicit operation.
@@ -188,6 +213,36 @@ Never provide a generic root shell, arbitrary command runner, or unrestricted fi
 - Preserve source-theme attribution, license files, and notices.
 - Do not bundle or redistribute proprietary Apple assets without permission.
 - Log useful diagnostic information without recording passwords or authentication secrets.
+
+## Build a local Arch package
+
+A personal VCS package recipe is provided in `packaging/arch/`. It follows
+the Arch Python packaging workflow and builds from the
+`feat/safe-apply-managed-theme` branch.
+
+Install the build tools and create/install the package:
+
+```bash
+sudo pacman -S --needed base-devel git
+cd packaging/arch
+makepkg -si
+```
+
+The package installs the GTK application, its PolicyKit helper entry point,
+the desktop launcher, and the bundled MacTahoe theme data. It does **not**
+activate SDDM or change the login screen during package installation. Use
+**Apply Changes** in the application when you explicitly want to activate
+the managed theme.
+
+The source theme imports Qt Quick and KDE QML modules. The package therefore
+depends on `libplasma`, `plasma5support`, and `plasma-workspace` in addition
+to Qt 6 modules. This does not switch the desktop session to KDE, but it does
+install the runtime QML components needed by this theme.
+
+The application itself does not yet declare a project license in the
+repository; the PKGBUILD uses `license=('unknown')` rather than claiming the
+theme's license applies to the application code. This recipe is intended for
+a personal local build, not AUR submission.
 
 ## Development setup
 

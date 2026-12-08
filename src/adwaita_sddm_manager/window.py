@@ -13,6 +13,7 @@ from gi.repository import Adw, Gtk
 
 from .settings import SettingsStore
 from .preview import start_preview
+from .apply_service import ApplyError, apply_theme, rollback_theme
 
 
 class MainWindow(Adw.ApplicationWindow):
@@ -120,6 +121,11 @@ class MainWindow(Adw.ApplicationWindow):
         self.preview_button.connect("clicked", self._on_preview_clicked)
         footer.append(self.preview_button)
 
+        self.restore_button = Gtk.Button(label="Restore Previous")
+        self.restore_button.set_valign(Gtk.Align.CENTER)
+        self.restore_button.connect("clicked", self._on_restore_clicked)
+        footer.append(self.restore_button)
+
         self.apply_button = Gtk.Button(label="Apply Changes")
         self.apply_button.add_css_class("suggested-action")
         self.apply_button.set_valign(Gtk.Align.CENTER)
@@ -160,18 +166,73 @@ class MainWindow(Adw.ApplicationWindow):
             self.preview_session = None
         return False
 
+    def _show_operation_result(self, title, message, error=False):
+        dialog = Adw.MessageDialog.new(self, title, message)
+        dialog.add_response("close", "Close")
+        dialog.set_default_response("close")
+        dialog.set_close_response("close")
+        if error:
+            dialog.set_response_appearance("close", Adw.ResponseAppearance.DESTRUCTIVE)
+        dialog.present()
+
     def _on_apply_clicked(self, _button):
         dialog = Adw.MessageDialog.new(
             self,
-            "Apply backend is not ready",
-            "Your settings are saved locally, but this version cannot install "
-            "the Adwaita Tahoe theme or change SDDM configuration yet. "
-            "No system files have been modified.",
+            "Apply MacTahoe changes?",
+            "This installs an application-managed copy of the theme and makes "
+            "it the SDDM theme. The original theme and unrelated SDDM settings "
+            "are left untouched. Administrator authorization is required. "
+            "The login manager will not be restarted; the change takes effect "
+            "the next time SDDM starts.",
         )
-        dialog.add_response("close", "Close")
-        dialog.set_default_response("close")
+        dialog.add_response("cancel", "Cancel")
+        dialog.add_response("apply", "Apply")
+        dialog.set_response_appearance("apply", Adw.ResponseAppearance.SUGGESTED)
+        dialog.set_default_response("apply")
+        dialog.set_close_response("cancel")
+        dialog.connect("response", self._on_apply_confirmed)
         dialog.present()
 
+    def _on_apply_confirmed(self, dialog, response):
+        dialog.close()
+        if response != "apply":
+            return
+        self.apply_button.set_sensitive(False)
+        try:
+            message = apply_theme(self.settings.data)
+        except (ApplyError, OSError, ValueError) as error:
+            self._show_operation_result("Could not apply theme", str(error), error=True)
+        else:
+            self._show_operation_result("Theme applied", message)
+        self.apply_button.set_sensitive(True)
+
+    def _on_restore_clicked(self, _button):
+        dialog = Adw.MessageDialog.new(
+            self,
+            "Restore previous SDDM theme?",
+            "This restores the theme and theme selection saved before the "
+            "last successful Apply operation.",
+        )
+        dialog.add_response("cancel", "Cancel")
+        dialog.add_response("restore", "Restore")
+        dialog.set_response_appearance("restore", Adw.ResponseAppearance.DESTRUCTIVE)
+        dialog.set_default_response("restore")
+        dialog.set_close_response("cancel")
+        dialog.connect("response", self._on_restore_confirmed)
+        dialog.present()
+
+    def _on_restore_confirmed(self, dialog, response):
+        dialog.close()
+        if response != "restore":
+            return
+        self.restore_button.set_sensitive(False)
+        try:
+            message = rollback_theme()
+        except (ApplyError, OSError, ValueError) as error:
+            self._show_operation_result("Could not restore previous theme", str(error), error=True)
+        else:
+            self._show_operation_result("Previous theme restored", message)
+        self.restore_button.set_sensitive(True)
     def _page(self, title, description):
         page = Adw.PreferencesPage()
         page.set_title(title)

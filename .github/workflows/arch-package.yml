@@ -1,0 +1,45 @@
+name: Arch package
+
+on:
+  push:
+    branches:
+      - feat/safe-apply-managed-theme
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-package:
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:base-devel
+    steps:
+      - name: Prepare build container
+        run: |
+          pacman -Syu --noconfirm --needed \
+            git nodejs python python-build python-installer \
+            python-setuptools python-wheel
+
+      - uses: actions/checkout@v4
+
+      - name: Build package as an unprivileged user
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          useradd --create-home builder
+          chown -R builder:builder "$GITHUB_WORKSPACE"
+          install -d -o builder -g builder /home/builder
+          HOME=/home/builder git config --global \
+            url."https://x-access-token:${GITHUB_TOKEN}@github.com/".insteadOf \
+            "https://github.com/"
+          su builder -s /bin/bash -c \
+            "cd '$GITHUB_WORKSPACE/packaging/arch' && makepkg --noconfirm --cleanbuild --nodeps"
+
+      - name: Verify package contents
+        run: |
+          package_file="$(find "$GITHUB_WORKSPACE/packaging/arch" -maxdepth 1 -name '*.pkg.tar.zst' -print -quit)"
+          test -n "$package_file"
+          bsdtar -tf "$package_file" | grep -q '^usr/bin/adwaita-sddm-manager$'
+          bsdtar -tf "$package_file" | grep -q '^usr/bin/adwaita-sddm-manager-apply-helper$'
+          bsdtar -tf "$package_file" | grep -q '^usr/share/adwaita-sddm-manager/theme/mactahoe/Main.qml$'
