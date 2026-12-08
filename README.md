@@ -371,6 +371,8 @@ Do not use the development command to apply system changes. During UI developmen
 The UI foundation now includes local wallpaper selection, an in-app image preview, and clock-size persistence. A pure-Python theme settings contract now validates values before they can reach a future preview/apply service. These settings still do not modify SDDM: the QML theme, apply backend, wallpaper installation into a greeter-readable path, and isolated SDDM live preview remain future milestones.
 
 ### Phase 2 — Bundled SDDM theme
+- [x] Define a versioned, validated Python settings contract shared by future UI, preview, and apply services.
+- [x] Add unit tests for defaults, legacy UI settings, enum allowlists, type checks, and bounds.
 - [ ] Create the Adwaita Tahoe QML theme.
 - [ ] Implement wallpaper and display modes.
 - [ ] Implement clock controls.
