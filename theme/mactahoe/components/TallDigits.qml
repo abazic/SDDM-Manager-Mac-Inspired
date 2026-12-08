@@ -35,72 +35,117 @@ Row {
             onPaint: {
                 var c = getContext("2d"), w = width, h = height, t = digits.thickness
                 var L = t/2, R = w - t/2, T = t/2, B = h - t/2
-                var x = w/2, r = (R - L)/2, M = h/2, P = Math.PI
+                var x = w/2, r = (R - L)/2, M = h*0.49
+                // Curve height: slightly taller than a circle, never overlapping.
+                var v = Math.min(r * 1.25, (M - T) / 2)
+                var k = 0.62        // above 0.55 gives SF's squarer shoulders
 
                 c.reset()
                 c.strokeStyle = digits.color
                 c.fillStyle = digits.color
                 c.lineWidth = t
-                c.lineCap = "round"
-                c.lineJoin = "round"
+                c.lineCap = "butt"
+                c.lineJoin = "miter"
+                c.miterLimit = 3
 
                 if (glyph === ":") {
                     for (var i = 0; i < 2; i++) {
                         c.beginPath()
-                        c.arc(x, h * (0.35 + i * 0.3), t * 0.6, 0, 2*P)
+                        c.arc(x, h * (0.34 + i * 0.32), t * 0.62, 0, 2*Math.PI)
                         c.fill()
                     }
                     return
                 }
 
-                function capsule(a, b) {
-                    c.moveTo(L, a + r)
-                    c.arc(x, a + r, r, P, 2*P)
-                    c.lineTo(R, b - r)
-                    c.arc(x, b - r, r, 0, P)
+                // Quarter curve from the current point to (ex, ey),
+                // leaving it horizontally (flat = true) or vertically.
+                var px = 0, py = 0
+                function move(ax, ay) { c.moveTo(ax, ay); px = ax; py = ay }
+                function line(ax, ay) { c.lineTo(ax, ay); px = ax; py = ay }
+                function curve(ex, ey, flat) {
+                    if (flat)
+                        c.bezierCurveTo(px + (ex - px)*k, py, ex, ey - (ey - py)*k, ex, ey)
+                    else
+                        c.bezierCurveTo(px, py + (ey - py)*k, ex - (ex - px)*k, ey, ex, ey)
+                    px = ex; py = ey
+                }
+                // Closed bowl between top a and bottom b, half-width q.
+                function bowl(a, b, q, cv) {
+                    move(x - q, a + cv)
+                    curve(x, a, false); curve(x + q, a + cv, true)
+                    line(x + q, b - cv)
+                    curve(x, b, false); curve(x - q, b - cv, true)
                     c.closePath()
                 }
                 function six() {
-                    c.moveTo(R, T + r)
-                    c.arc(x, T + r, r, 0, P, true)
-                    c.lineTo(L, B - r)
-                    c.arc(x, B - r, r, P, 0, true)
-                    c.lineTo(R, M + r)
-                    c.arc(x, M + r, r, 0, P, true)
-                }
-                function lowerBowl() {
-                    c.arc(x, M + r, r, 1.5*P, 2*P)
-                    c.lineTo(R, B - r)
-                    c.arc(x, B - r, r, 0, P)
+                    move(R, T + v*0.9)
+                    curve(x, T, false); curve(L, T + v, true)
+                    line(L, B - v)
+                    curve(x, B, false); curve(R, B - v, true)
+                    line(R, M + v)
+                    curve(x, M, false); curve(L, M + v, true)
                 }
 
                 c.beginPath()
                 switch (glyph) {
-                case "0": capsule(T, B); break
-                case "1":
-                    c.moveTo(x - r*0.7, T + r*0.7); c.lineTo(x + r*0.2, T); c.lineTo(x + r*0.2, B); break
+                case "0": bowl(T, B, r, Math.min(r * 1.45, (B - T) / 2)); break
+                case "1": {
+                    var stem = x + r*0.3
+                    // flag, then a stem running to the bottom edge
+                    move(stem - r*1.15, T + r*0.85); line(stem, T); line(stem, h)
+                    break
+                }
                 case "2":
-                    c.moveTo(L, T + r)
-                    c.arc(x, T + r, r, P, 2*P)
-                    c.bezierCurveTo(R, M, L, M + (B - M)*0.3, L, B)
-                    c.lineTo(R, B); break
+                    move(L, T + v*1.05)
+                    curve(x, T, false); curve(R, T + v, true)
+                    var ex = x + r*0.1, ey = M + (B - M)*0.3, fx = L + t*0.15
+                    // second control point lies on the straight leg: no kink
+                    c.bezierCurveTo(R, T + v*1.9, ex - (fx - ex)*0.3, ey - (B - ey)*0.3, ex, ey)
+                    line(fx, B)
+                    line(w, B)
+                    break
                 case "3":
-                    c.moveTo(L, T + r)
-                    c.arc(x, T + r, r, P, 2*P); c.lineTo(R, M - r)
-                    c.arc(x, M - r, r, 0, P/2)
-                    c.moveTo(x, M); lowerBowl(); break
-                case "4":
-                    c.moveTo(R - r*0.4, B); c.lineTo(R - r*0.4, T)
-                    c.lineTo(L, h*0.68); c.lineTo(R, h*0.68); break
+                    move(L + t*0.05, T + v*0.85)
+                    curve(x, T, false); curve(R - r*0.08, T + v, true)
+                    line(R - r*0.08, M - v)
+                    curve(x - r*0.1, M, false)
+                    move(x - r*0.45, M); line(x, M)
+                    curve(R, M + v, true)
+                    line(R, B - v)
+                    curve(x, B, false)
+                    curve(L, B - v*0.85, true)
+                    break
+                case "4": {
+                    var s4 = R - r*0.45, bar = h*0.7
+                    // stem and diagonal are cut flat by the top edge, like SF
+                    move(s4, h); line(s4, 0)
+                    move(s4, 0); line(L, bar - t*0.3); line(L, bar); line(w, bar)
+                    break
+                }
                 case "5":
-                    c.moveTo(R, T); c.lineTo(L, T); c.lineTo(L, M); c.lineTo(x, M)
-                    lowerBowl(); break
+                    move(w - t*0.1, T); line(L + r*0.18, T)
+                    line(L + r*0.04, M + v*0.25)
+                    c.bezierCurveTo(L + r*0.35, M - v*0.1, x - r*0.3, M - v*0.1, x, M - v*0.1)
+                    px = x; py = M - v*0.1
+                    curve(R, M + v, true)
+                    line(R, B - v)
+                    curve(x, B, false)
+                    curve(L, B - v*0.85, true)
+                    break
                 case "6": six(); break
                 case "7":
-                    c.moveTo(L, T); c.lineTo(R, T); c.lineTo(L + r*0.6, B); break
-                case "8": capsule(T, M); capsule(M, B); break
+                    // straight leg, clipped flat by the bottom edge
+                    move(0, T); line(R, T)
+                    line(x - r*0.45, h)
+                    break
+                case "8":
+                    bowl(T, M, r*0.88, v)
+                    bowl(M, B, r, v)
+                    break
                 case "9":
-                    c.translate(w, h); c.rotate(P); six(); break
+                    c.translate(w, h); c.rotate(Math.PI)
+                    M = h - M       // keep the waist of 9 where 6 mirrors it
+                    six(); break
                 }
                 c.stroke()
             }
