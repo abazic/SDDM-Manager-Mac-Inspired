@@ -18,6 +18,11 @@ class Application(Adw.Application):
             flags=Gio.ApplicationFlags.DEFAULT_FLAGS,
         )
 
+        # Prefer the system appearance: GNOME dark/light preference, accent
+        # color and high-contrast settings remain under the user's control.
+        style_manager = Adw.StyleManager.get_default()
+        style_manager.set_color_scheme(Adw.ColorScheme.PREFER_LIGHT)
+
     def do_activate(self):
         window = self.props.active_window
         if window is None:
