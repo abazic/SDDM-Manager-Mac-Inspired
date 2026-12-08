@@ -161,6 +161,31 @@ Preview is required and must never alter the live SDDM setup.
 
 Verify the exact greeter executable, options, and runtime behavior on the target SDDM package. If test mode is unavailable or unsafe, report the limitation; never fall back to modifying or restarting the live display manager.
 
+## Apply implementation
+
+The Apply action uses a fixed, application-owned helper at
+`/usr/bin/adwaita-sddm-manager-apply-helper`, launched through `pkexec`.
+It does not invoke a shell or accept arbitrary destination paths.
+
+The helper installs the bundled theme as
+`/usr/share/sddm/themes/adwaita-sddm-manager-tahoe`, writes only
+`/etc/sddm.conf.d/zzzzzzzz-adwaita-sddm-manager.conf`, and stores the
+previous managed theme/configuration under
+`/var/lib/adwaita-sddm-manager/backups/`. A custom wallpaper is copied into
+the managed theme so the SDDM greeter does not need access to a user's home
+directory. The Restore Previous action reverts the last saved apply state.
+
+The helper deliberately refuses to apply when a later SDDM configuration
+source (including `/etc/sddm.conf`) overrides `Theme.Current`. Resolve that
+conflict explicitly instead of silently editing unrelated configuration.
+Applying changes does not restart SDDM. The new theme is selected on the next
+SDDM start.
+
+For a system installation, install the project with the theme data files and
+console entry point under the system prefix (normally `/usr`). The helper
+must be root-owned and not group/world writable; the app refuses to execute a
+helper that does not meet those checks. Do not run the GTK application as root.
+
 ## Apply, activation, and rollback
 
 Applying changes is a separate, explicit operation.
