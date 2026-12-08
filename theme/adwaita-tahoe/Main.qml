@@ -1,5 +1,5 @@
 import QtQuick 2.15
-import QtQuick.Controls 2.15
+import QtQuick.Controls 2.15 as QQC2
 import QtQuick.Layouts 1.15
 import SddmComponents 2.0
 
@@ -227,7 +227,7 @@ Rectangle {
                     onAccepted: root.attemptLogin()
                 }
 
-                ComboBox {
+                QQC2.ComboBox {
                     id: sessionBox
                     Layout.fillWidth: true
                     model: sessionModel
