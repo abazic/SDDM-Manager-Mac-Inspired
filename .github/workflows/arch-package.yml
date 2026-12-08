@@ -28,11 +28,11 @@ jobs:
           useradd --create-home builder
           chown -R builder:builder "$GITHUB_WORKSPACE"
           su builder -s /bin/bash -c \
-            "cd '$GITHUB_WORKSPACE' && makepkg --noconfirm --cleanbuild --nodeps"
+            "cd '$GITHUB_WORKSPACE/packaging/arch' && makepkg --noconfirm --cleanbuild --nodeps"
 
       - name: Verify package contents
         run: |
-          package_file="$(find "$GITHUB_WORKSPACE" -maxdepth 1 -name '*.pkg.tar.zst' -print -quit)"
+          package_file="$(find "$GITHUB_WORKSPACE/packaging/arch" -maxdepth 1 -name '*.pkg.tar.zst' -print -quit)"
           test -n "$package_file"
           bsdtar -tf "$package_file" | grep -q '^usr/bin/adwaita-sddm-manager$'
           bsdtar -tf "$package_file" | grep -q '^usr/bin/adwaita-sddm-manager-apply-helper$'
