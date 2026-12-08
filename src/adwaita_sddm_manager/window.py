@@ -197,7 +197,6 @@ class MainWindow(Adw.ApplicationWindow):
     def _refresh_wallpaper_preview(self):
         path = self.settings.get("lock_screen", "wallpaper")
         if path:
-            file = Gtk.FileChooserNative
             from gi.repository import Gio
             wallpaper_file = Gio.File.new_for_path(path)
             if wallpaper_file.query_exists(None):
