@@ -41,7 +41,7 @@ class ApplyFailure(RuntimeError):
 def _set_root_ownership(path):
     """Set system ownership when privileged; keep pure helper tests unprivileged."""
     if os.geteuid() == 0:
-        _set_root_ownership(path)
+        os.chown(path, 0, 0)
 
 
 def _require_root():
@@ -192,7 +192,7 @@ def _write_managed_metadata(theme_directory):
         raise ApplyFailure("Could not update managed theme metadata.")
     path.write_text("\n".join(output) + "\n", encoding="utf-8")
     os.chmod(path, 0o644)
-    os.chown(path, 0, 0)
+    _set_root_ownership(path)
 
 
 def _config_parser(path):
