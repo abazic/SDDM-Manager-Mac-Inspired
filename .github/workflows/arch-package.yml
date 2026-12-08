@@ -14,12 +14,9 @@ jobs:
     steps:
       - name: Prepare build container
         run: |
-          pacman -Syu --noconfirm --needed git nodejs sudo
-          pacman -S --noconfirm --needed \
-            gtk4 libadwaita libplasma plasma-workspace plasma5support \
-            polkit python python-gobject python-build python-installer \
-            python-setuptools python-wheel qt6-5compat qt6-declarative \
-            qt6-svg sddm
+          pacman -Syu --noconfirm --needed \
+            git nodejs python python-build python-installer \
+            python-setuptools python-wheel
 
       - uses: actions/checkout@v4
 
