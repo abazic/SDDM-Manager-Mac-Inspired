@@ -135,10 +135,12 @@ class MainWindow(Adw.ApplicationWindow):
 
     def _on_preview_clicked(self, _button):
         if self.preview_session is not None:
+            was_running = self.preview_session.is_running
             self.preview_session.close()
             self.preview_session = None
             self.preview_button.set_label("Preview")
-            return
+            if was_running:
+                return
 
         try:
             self.preview_session = start_preview(self.settings.data)
