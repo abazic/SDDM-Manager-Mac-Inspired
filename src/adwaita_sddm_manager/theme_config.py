@@ -38,7 +38,7 @@ def _require_text(value, field, max_length):
         raise SettingsValidationError(f"{field} must be text")
     if len(value) > max_length:
         raise SettingsValidationError(f"{field} is too long")
-    if any(ord(char) < 32 and char not in ("\\n", "\\t") for char in value):
+    if any(ord(char) < 32 and char not in ("\n", "\t") for char in value):
         raise SettingsValidationError(f"{field} contains control characters")
     return value
 
