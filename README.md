@@ -15,6 +15,7 @@ The project deliberately does **not** aim to be a general-purpose SDDM configura
 - **Simple:** no raw SDDM, Qt, QML, or INI configuration screens.
 - **Visual:** wallpaper and login-screen preview are central to the experience.
 - **GNOME-native:** GTK 4 and Libadwaita, with GNOME conventions and accessibility.
+- **Standalone integration:** ships as a normal Settings-category desktop application with its own Libadwaita sidebar. It does not claim to be a third-party GNOME Control Center panel; upstream GNOME Control Center does not provide a stable general-purpose plugin API for arbitrary external panels.
 - **Safe:** the desktop application runs unprivileged; a narrowly scoped privileged helper applies system changes.
 - **Honest controls:** never show a setting that the active bundled theme or SDDM backend cannot actually honor.
 - **Reversible:** back up files before applying changes and provide restore defaults / rollback.
@@ -79,7 +80,9 @@ These belong to the running desktop, power-management stack, or macOS account sy
 
 ### Design direction: macOS Tahoe Glass
 
-The application should evoke the visual language of macOS Tahoe while remaining a genuine GNOME application:
+The application should evoke the visual language of macOS Tahoe while remaining a genuine GNOME application. The first implementation is a standalone native app with an in-app navigation sidebar, discoverable from GNOME's application search. It is not a GNOME Shell extension and does not patch GNOME Control Center.
+
+The application should:
 
 - Libadwaita navigation and interaction patterns.
 - A compact sidebar or Adw.NavigationSplitView-style layout.
@@ -286,7 +289,10 @@ The initial project uses Python 3, PyGObject, GTK 4, and Libadwaita.
 Suggested development commands once the Python package skeleton exists:
 
 ```bash
-python -m venv .venv
+# Install GTK / Python GI bindings from Arch packages first
+sudo pacman -S --needed python python-gobject gtk4 libadwaita
+
+python -m venv --system-site-packages .venv
 source .venv/bin/activate
 pip install -e .
 python -m adwaita_sddm_manager
@@ -349,11 +355,14 @@ Do not use the development command to apply system changes. During UI developmen
 ## Development milestones
 
 ### Phase 1 — UI foundation
-- [ ] Create Python application skeleton.
-- [ ] Build the Libadwaita main window and navigation.
-- [ ] Implement Lock Screen, Wallpaper, User Picture, Login Options, and Power Options pages.
-- [ ] Add settings model, validation, and persistence.
-- [ ] Establish Tahoe-inspired visual language while preserving GNOME accessibility.
+- [x] Create Python application skeleton.
+- [x] Build the Libadwaita main window and navigation.
+- [x] Add Lock Screen, User Picture, Login Options, and Power Options prototype pages.
+- [x] Add a user-owned JSON settings store for the prototype controls.
+- [ ] Implement wallpaper file selection and clock typography controls.
+- [ ] Establish the final Tahoe-inspired visual language while preserving GNOME accessibility.
+
+The initial UI foundation is committed. It is a prototype: controls persist locally, but they do not yet modify SDDM or launch the live preview.
 
 ### Phase 2 — Bundled SDDM theme
 - [ ] Create the Adwaita Tahoe QML theme.
