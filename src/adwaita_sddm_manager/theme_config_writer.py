@@ -29,11 +29,13 @@ def _validate_output_path(destination):
     parent = path.parent.resolve(strict=True)
     if not parent.is_dir():
         raise ValueError("destination parent must be a directory")
+    if parent.stat().st_uid != os.getuid():
+        raise ValueError("destination directory must be owned by the current user")
     for root in _SYSTEM_ROOTS:
         if _is_within(parent, root):
             raise ValueError("system directories are not allowed for preview output")
     resolved = parent / path.name
-    if resolved.exists() and resolved.is_symlink():
+    if resolved.is_symlink():
         raise ValueError("destination must not be a symbolic link")
     return resolved
 
