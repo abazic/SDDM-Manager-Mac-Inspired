@@ -208,7 +208,7 @@ Rectangle {
                     onCurrentItemChanged: root.updateAvatar()
                 }
 
-                TextField {
+                QQC2.TextField {
                     id: usernameField
                     Layout.fillWidth: true
                     placeholderText: "Username"
@@ -218,7 +218,7 @@ Rectangle {
                     onAccepted: passwordField.forceActiveFocus()
                 }
 
-                TextField {
+                QQC2.TextField {
                     id: passwordField
                     Layout.fillWidth: true
                     placeholderText: "Password"
