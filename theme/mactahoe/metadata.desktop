@@ -1,0 +1,13 @@
+[SddmGreeterTheme]
+Name=Tahoe SDDM Dark
+Description=Tahoe SDDM Dark v1.0
+Author=linuxscoop, zayronxio
+Copyright=(c) 2024, zayronxio, linuxscoop
+License=gpl3.0
+Type=sddm-theme
+Version=1.0
+Screenshot=screenshot.png
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=tahoe-sddm
+QtVersion=6

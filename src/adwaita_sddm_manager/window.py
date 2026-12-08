@@ -19,10 +19,8 @@ class MainWindow(Adw.ApplicationWindow):
     PAGES = [
         ("lock-screen", "Lock Screen", "preferences-desktop-wallpaper-symbolic"),
         ("user-picture", "User Picture", "avatar-default-symbolic"),
-        ("login-options", "Login Options", "system-users-symbolic"),
         ("power-options", "Power Options", "system-shutdown-symbolic"),
     ]
-
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         self.set_title("Adwaita SDDM Manager")
@@ -76,7 +74,7 @@ class MainWindow(Adw.ApplicationWindow):
         sidebar.append(self.nav_list)
 
         note = Gtk.Label(
-            label="Customize the Adwaita Tahoe login screen.",
+            label="Customize the MacTahoe login screen.",
             wrap=True,
             xalign=0,
         )
@@ -99,7 +97,6 @@ class MainWindow(Adw.ApplicationWindow):
         self.stack.set_vexpand(True)
         self.stack.add_named(self._lock_screen_page(), "lock-screen")
         self.stack.add_named(self._user_picture_page(), "user-picture")
-        self.stack.add_named(self._login_options_page(), "login-options")
         self.stack.add_named(self._power_options_page(), "power-options")
 
         scroller = Gtk.ScrolledWindow()
@@ -327,113 +324,101 @@ class MainWindow(Adw.ApplicationWindow):
         self._refresh_wallpaper_preview()
 
     def _lock_screen_page(self):
+            page = self._page(
+                "Lock Screen",
+                "Customize the MacTahoe login screen appearance.",
+            )
+
+            appearance = self._group(
+                page,
+                "Background",
+                "Choose a custom image or keep the bundled MacTahoe wallpaper.",
+            )
+            self._wallpaper_preview(appearance)
+            self._wallpaper_row(appearance)
+
+            self._switch_row(
+                appearance,
+                "Show clock",
+                "Display the clock on the login screen.",
+                "lock_screen",
+                "clock_enabled",
+            )
+
+            clock = self._group(
+                page,
+                "Clock",
+                "Adjust the size of the clock displayed by MacTahoe.",
+            )
+
+            row = Adw.ActionRow()
+            row.set_title("Clock size")
+            row.set_subtitle("Font size in points")
+
+            adjustment = Gtk.Adjustment.new(
+                float(self.settings.get("lock_screen", "clock_size")),
+                48.0,
+                160.0,
+                1.0,
+                8.0,
+                0.0,
+            )
+            spin = Gtk.SpinButton.new(adjustment, 1.0, 0)
+            spin.set_valign(Gtk.Align.CENTER)
+            spin.connect(
+                "value-changed",
+                lambda widget: self.settings.set(
+                    "lock_screen",
+                    "clock_size",
+                    widget.get_value_as_int(),
+                ),
+            )
+            row.add_suffix(spin)
+            clock.add(row)
+
+            return page
+
+    def _user_picture_page(self):
         page = self._page(
-            "Lock Screen",
-            "Personalize the appearance of the SDDM greeter.",
-        )
-        appearance = self._group(
-            page, "Appearance", "Choose the background and its display mode."
-        )
-        self._wallpaper_preview(appearance)
-        self._wallpaper_row(appearance)
-        self._combo_row(
-            appearance,
-            "Wallpaper display",
-            "How the background image is fitted.",
-            "lock_screen",
-            "wallpaper_mode",
-            ["Fill", "Fit", "Center"],
-        )
-        self._switch_row(
-            appearance,
-            "Show large clock",
-            "Display the clock on the login screen.",
-            "lock_screen",
-            "clock_enabled",
+            "User Picture",
+            "Configure account avatars displayed by the MacTahoe greeter.",
         )
 
-        clock = self._group(page, "Clock", "Set the size of the login screen clock.")
+        group = self._group(page, "Account avatar")
+
+        self._switch_row(
+            group,
+            "Show user pictures",
+            "Display account avatars on the login screen.",
+            "user_picture",
+            "enabled",
+        )
+
         row = Adw.ActionRow()
-        row.set_title("Clock size")
-        row.set_subtitle("Size in pixels")
+        row.set_title("Avatar size")
+        row.set_subtitle("Avatar diameter in pixels")
+
         adjustment = Gtk.Adjustment.new(
-            float(self.settings.get("lock_screen", "clock_size")),
-            48.0, 160.0, 1.0, 8.0, 0.0,
+            float(self.settings.get("user_picture", "size")),
+            40.0,
+            160.0,
+            1.0,
+            8.0,
+            0.0,
         )
         spin = Gtk.SpinButton.new(adjustment, 1.0, 0)
         spin.set_valign(Gtk.Align.CENTER)
         spin.connect(
             "value-changed",
             lambda widget: self.settings.set(
-                "lock_screen", "clock_size", widget.get_value_as_int()
+                "user_picture",
+                "size",
+                widget.get_value_as_int(),
             ),
         )
         row.add_suffix(spin)
-        clock.add(row)
-        self._combo_row(
-            clock,
-            "Clock position",
-            "Place the clock above, with the login card, or below it.",
-            "lock_screen",
-            "clock_position",
-            ["top", "center", "bottom"],
-        )
-        self._combo_row(
-            clock,
-            "Clock weight",
-            "Choose the clock's font weight.",
-            "lock_screen",
-            "clock_weight",
-            ["light", "normal", "medium", "bold"],
-        )
+        group.add(row)
 
-        font_row = Adw.EntryRow()
-        font_row.set_title("Clock font family")
-        font_row.set_text(self.settings.get("lock_screen", "clock_font"))
-        font_row.connect(
-            "changed",
-            lambda widget: self.settings.set(
-                "lock_screen", "clock_font", widget.get_text()
-            ),
-        )
-        clock.add(font_row)
-
-        message_group = self._group(
-            page, "Welcome message", "An optional message displayed above the login fields."
-        )
-        self._switch_row(
-            message_group,
-            "Show welcome message",
-            "Display the custom message on the greeter.",
-            "lock_screen",
-            "message_enabled",
-        )
-        message_row = Adw.EntryRow()
-        message_row.set_title("Message")
-        message_row.set_text(self.settings.get("lock_screen", "message"))
-        message_row.set_max_length(1600)
-        message_row.connect(
-            "changed",
-            lambda widget: self.settings.set(
-                "lock_screen", "message", widget.get_text()
-            ),
-        )
-        message_group.add(message_row)
-        return page
-
-    def _user_picture_page(self):
-        page = self._page(
-            "User Picture",
-            "Choose whether the greeter displays account avatars.",
-        )
-        group = self._group(page, "Account avatar")
-        self._switch_row(
-            group,
-            "Show user pictures",
-            "Availability depends on the SDDM user model and theme support.",
-            "user_picture",
-            "enabled",
-        )
         return page
 
     def _login_options_page(self):
@@ -455,23 +440,28 @@ class MainWindow(Adw.ApplicationWindow):
     def _power_options_page(self):
         page = self._page(
             "Power Options",
-            "Control which supported actions appear on the greeter.",
+            "Choose which power actions appear on the login screen.",
         )
-        group = self._group(page, "Visible actions")
-        self._switch_row(
-            group, "Sleep", "Show the sleep action when supported.",
-            "power_options", "sleep",
-        )
-        self._switch_row(
-            group, "Restart", "Show the restart action when supported.",
-            "power_options", "restart",
-        )
-        self._switch_row(
-            group, "Shut down", "Show the shutdown action when supported.",
-            "power_options", "shutdown",
-        )
-        return page
 
+        group = self._group(page, "Visible actions")
+
+        self._switch_row(
+            group,
+            "Restart",
+            "Show the restart action.",
+            "power_options",
+            "restart",
+        )
+
+        self._switch_row(
+            group,
+            "Shut down",
+            "Show the shutdown action.",
+            "power_options",
+            "shutdown",
+        )
+
+        return page
     def _on_page_selected(self, _listbox, row):
         if row is None:
             return

@@ -14,28 +14,51 @@ def bundled_theme_directory():
     override = os.environ.get("ADWAITA_SDDM_THEME_DIR")
     if override:
         return Path(override).expanduser()
-    return Path(__file__).resolve().parents[2] / "theme" / "adwaita-tahoe"
+    return Path(__file__).resolve().parents[2] / "theme" / "mactahoe"
+
+
 
 
 def _copy_tree(source, destination):
     source = Path(source).resolve(strict=True)
+
     if not source.is_dir():
         raise ValueError("theme source must be a directory")
-    destination.mkdir(mode=0o700)
-    for entry in source.iterdir():
-        target = destination / entry.name
-        if entry.is_symlink():
-            raise ValueError(f"theme contains a symbolic link: {entry.name}")
-        if entry.is_dir():
-            _copy_tree(entry, target)
-        elif entry.is_file():
-            shutil.copy2(entry, target)
-        else:
-            raise ValueError(f"unsupported theme file type: {entry.name}")
-    missing = [name for name in _REQUIRED if not (destination / name).is_file()]
-    if missing:
-        raise ValueError("theme is missing required files: " + ", ".join(missing))
 
+    destination.mkdir(mode=0o700)
+
+    def copy_directory(src, dst):
+        for entry in src.iterdir():
+            target = dst / entry.name
+
+            if entry.is_symlink():
+                raise ValueError(
+                    f"symlinks are not allowed in themes: {entry}"
+                )
+
+            if entry.is_dir():
+                target.mkdir(mode=0o700)
+                copy_directory(entry, target)
+
+            elif entry.is_file():
+                shutil.copy2(entry, target)
+
+            else:
+                raise ValueError(
+                    f"unsupported theme file type: {entry.name}"
+                )
+
+    copy_directory(source, destination)
+
+    missing = [
+        name for name in _REQUIRED
+        if not (destination / name).is_file()
+    ]
+
+    if missing:
+        raise ValueError(
+            "theme is missing required files: " + ", ".join(missing)
+        )
 
 class PreviewSession:
     def __init__(self, temporary_directory, theme_directory, process):
@@ -68,7 +91,6 @@ class PreviewSession:
 
     def __exit__(self, *_exc):
         self.close()
-
 
 def start_preview(settings, theme_source=None, greeter_binary=None, popen=None):
     """Launch the Qt 6 greeter against a private copy in test mode."""
