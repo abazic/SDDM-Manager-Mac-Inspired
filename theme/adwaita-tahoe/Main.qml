@@ -17,11 +17,12 @@ Rectangle {
     property string statusMessage: ""
     property bool loginBusy: false
     property string avatarSource: ""
+    property string selectedUser: userModel.lastUser
 
     function updateAvatar() {
-        if (userModel.count > 0 && userBox.currentIndex >= 0) {
-            const user = userModel.get(userBox.currentIndex)
-            avatarSource = user && user.icon ? user.icon : ""
+        if (userList.currentItem) {
+            selectedUser = userList.currentItem.userName
+            avatarSource = userList.currentItem.userIcon
         } else {
             avatarSource = ""
         }
@@ -181,17 +182,26 @@ Rectangle {
                     Layout.fillWidth: true
                 }
 
-                ComboBox {
-                    id: userBox
+                ListView {
+                    id: userList
                     Layout.fillWidth: true
+                    Layout.preferredHeight: Math.min(contentHeight, 144)
                     visible: root.loginPresentation === "User list"
                     model: userModel
-                    textRole: "name"
+                    clip: true
+                    spacing: 4
                     currentIndex: userModel.lastIndex >= 0 ? userModel.lastIndex : 0
-                    onActivated: {
-                        if (currentIndex >= 0) {
-                            usernameField.text = currentText
-                            root.updateAvatar()
+                    delegate: ItemDelegate {
+                        property string userName: model.name
+                        property string userIcon: model.icon
+                        width: ListView.view.width
+                        text: userName
+                        highlighted: ListView.isCurrentItem
+                        onClicked: {
+                            userList.currentIndex = index
+                            root.selectedUser = userName
+                            root.avatarSource = userIcon
+                            usernameField.text = userName
                         }
                     }
                     onCurrentIndexChanged: root.updateAvatar()
@@ -201,8 +211,7 @@ Rectangle {
                     id: usernameField
                     Layout.fillWidth: true
                     placeholderText: "Username"
-                    text: root.loginPresentation === "User list"
-                          && userModel.lastIndex >= 0 ? userModel.lastUser : ""
+                    text: root.selectedUser
                     visible: root.loginPresentation !== "User list"
                     enabled: !root.loginBusy
                     onAccepted: passwordField.forceActiveFocus()
@@ -232,9 +241,8 @@ Rectangle {
                     enabled: !root.loginBusy && sessionModel.count > 0
                     highlighted: true
                     onClicked: {
-                        if (root.loginPresentation === "User list"
-                                && userBox.currentIndex >= 0) {
-                            usernameField.text = userBox.currentText
+                        if (root.loginPresentation === "User list") {
+                            usernameField.text = root.selectedUser
                         }
                         root.attemptLogin()
                     }
