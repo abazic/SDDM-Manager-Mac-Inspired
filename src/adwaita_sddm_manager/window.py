@@ -12,6 +12,7 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, Gtk
 
 from .settings import SettingsStore
+from .preview import start_preview
 
 
 class MainWindow(Adw.ApplicationWindow):
@@ -27,6 +28,8 @@ class MainWindow(Adw.ApplicationWindow):
         self.set_title("Adwaita SDDM Manager")
         self.set_default_size(980, 700)
         self.settings = SettingsStore()
+        self.preview_session = None
+        self.connect("close-request", self._on_close_request)
 
         split = Adw.NavigationSplitView()
         split.set_min_sidebar_width(210)
@@ -115,6 +118,11 @@ class MainWindow(Adw.ApplicationWindow):
         footer.append(appearance_note)
         footer.append(Gtk.Box(hexpand=True))
 
+        self.preview_button = Gtk.Button(label="Preview")
+        self.preview_button.set_valign(Gtk.Align.CENTER)
+        self.preview_button.connect("clicked", self._on_preview_clicked)
+        footer.append(self.preview_button)
+
         self.apply_button = Gtk.Button(label="Apply Changes")
         self.apply_button.add_css_class("suggested-action")
         self.apply_button.set_valign(Gtk.Align.CENTER)
@@ -124,6 +132,34 @@ class MainWindow(Adw.ApplicationWindow):
         toolbar.add_bottom_bar(footer)
 
         return Adw.NavigationPage.new(toolbar, "Adwaita SDDM Manager")
+
+    def _on_preview_clicked(self, _button):
+        if self.preview_session is not None:
+            self.preview_session.close()
+            self.preview_session = None
+            self.preview_button.set_label("Preview")
+            return
+
+        try:
+            self.preview_session = start_preview(self.settings.data)
+        except (OSError, ValueError) as error:
+            dialog = Adw.MessageDialog.new(
+                self,
+                "Preview could not be started",
+                str(error),
+            )
+            dialog.add_response("close", "Close")
+            dialog.set_default_response("close")
+            dialog.present()
+            return
+
+        self.preview_button.set_label("Stop Preview")
+
+    def _on_close_request(self, *_args):
+        if self.preview_session is not None:
+            self.preview_session.close()
+            self.preview_session = None
+        return False
 
     def _on_apply_clicked(self, _button):
         dialog = Adw.MessageDialog.new(
