@@ -1,0 +1,13 @@
+[SddmGreeterTheme]
+Name=Adwaita Tahoe
+Description=Glass-inspired SDDM greeter theme with a GNOME-friendly settings contract
+Author=Adwaita SDDM Manager contributors
+Copyright=2026
+License=GPL-2.0-or-later
+Type=sddm-theme
+Version=0.1.0
+Website=https://github.com/abazic/SDDM-Manager-Mac-Inspired
+Screenshot=
+MainScript=Main.qml
+ConfigFile=theme.conf
+QtVersion=6
