@@ -14,6 +14,9 @@ def bundled_theme_directory():
     override = os.environ.get("ADWAITA_SDDM_THEME_DIR")
     if override:
         return Path(override).expanduser()
+    installed = Path("/usr/share/adwaita-sddm-manager/theme/mactahoe")
+    if installed.is_dir():
+        return installed
     return Path(__file__).resolve().parents[2] / "theme" / "mactahoe"
 
 
