@@ -235,7 +235,7 @@ Rectangle {
                     enabled: !root.loginBusy
                 }
 
-                Button {
+                QQC2.Button {
                     Layout.fillWidth: true
                     text: root.loginBusy ? "Signing in…" : "Log In"
                     enabled: !root.loginBusy && sessionModel.count > 0
@@ -266,17 +266,17 @@ Rectangle {
         anchors.margins: 24
         spacing: 10
 
-        Button {
+        QQC2.Button {
             text: "Sleep"
             visible: config.boolValue("showSleep") && sddm.canSuspend
             onClicked: sddm.suspend()
         }
-        Button {
+        QQC2.Button {
             text: "Restart"
             visible: config.boolValue("showRestart") && sddm.canReboot
             onClicked: sddm.reboot()
         }
-        Button {
+        QQC2.Button {
             text: "Shut Down"
             visible: config.boolValue("showShutdown") && sddm.canPowerOff
             onClicked: sddm.powerOff()
