@@ -177,7 +177,7 @@ Rectangle {
                     onClicked: {
                         if (root.loginPresentation === "User list"
                                 && userBox.currentIndex >= 0) {
-                            usernameField.text = userModel.get(userBox.currentIndex).name
+                            usernameField.text = userBox.currentText
                         }
                         root.attemptLogin()
                     }
