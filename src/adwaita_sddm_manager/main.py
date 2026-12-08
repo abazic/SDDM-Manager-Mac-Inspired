@@ -18,10 +18,10 @@ class Application(Adw.Application):
             flags=Gio.ApplicationFlags.DEFAULT_FLAGS,
         )
 
-        # Prefer the system appearance: GNOME dark/light preference, accent
-        # color and high-contrast settings remain under the user's control.
+        # Follow the desktop preference instead of forcing a light or dark
+        # appearance. Libadwaita then tracks GNOME's light/dark preference.
         style_manager = Adw.StyleManager.get_default()
-        style_manager.set_color_scheme(Adw.ColorScheme.PREFER_LIGHT)
+        style_manager.set_color_scheme(Adw.ColorScheme.DEFAULT)
 
     def do_activate(self):
         window = self.props.active_window
