@@ -214,6 +214,35 @@ Never provide a generic root shell, arbitrary command runner, or unrestricted fi
 - Do not bundle or redistribute proprietary Apple assets without permission.
 - Log useful diagnostic information without recording passwords or authentication secrets.
 
+## Build a local Arch package
+
+A personal VCS package recipe is provided in the repository root. It follows
+the Arch Python packaging workflow and builds from the
+`feat/safe-apply-managed-theme` branch.
+
+Install the build tools and create/install the package:
+
+```bash
+sudo pacman -S --needed base-devel git
+makepkg -si
+```
+
+The package installs the GTK application, its PolicyKit helper entry point,
+the desktop launcher, and the bundled MacTahoe theme data. It does **not**
+activate SDDM or change the login screen during package installation. Use
+**Apply Changes** in the application when you explicitly want to activate
+the managed theme.
+
+The source theme imports Qt Quick and KDE QML modules. The package therefore
+depends on `libplasma`, `plasma5support`, and `plasma-workspace` in addition
+to Qt 6 modules. This does not switch the desktop session to KDE, but it does
+install the runtime QML components needed by this theme.
+
+The application itself does not yet declare a project license in the
+repository; the PKGBUILD uses `license=('unknown')` rather than claiming the
+theme's license applies to the application code. This recipe is intended for
+a personal local build, not AUR submission.
+
 ## Development setup
 
 Initial Arch Linux packages (verify package names and runtime modules on the target system):
