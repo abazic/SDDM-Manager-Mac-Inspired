@@ -163,6 +163,51 @@ class MainWindow(Adw.ApplicationWindow):
         group.add(row)
         return row
 
+    def _wallpaper_preview(self, group):
+        container = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        container.set_margin_top(8)
+        container.set_margin_bottom(8)
+
+        self.wallpaper_picture = Gtk.Picture()
+        self.wallpaper_picture.set_size_request(420, 220)
+        self.wallpaper_picture.set_can_shrink(True)
+        self.wallpaper_picture.set_content_fit(Gtk.ContentFit.COVER)
+        self.wallpaper_picture.add_css_class("card")
+
+        self.wallpaper_placeholder = Gtk.Image.new_from_icon_name(
+            "image-x-generic-symbolic"
+        )
+        self.wallpaper_placeholder.set_pixel_size(48)
+        self.wallpaper_placeholder.add_css_class("dim-label")
+
+        overlay = Gtk.Overlay()
+        overlay.set_child(self.wallpaper_picture)
+        overlay.add_overlay(self.wallpaper_placeholder)
+        overlay.set_size_request(420, 220)
+        container.append(overlay)
+
+        hint = Gtk.Label(label="Preview of the selected login background")
+        hint.add_css_class("dim-label")
+        hint.set_xalign(0)
+        container.append(hint)
+
+        group.add(container)
+        self._refresh_wallpaper_preview()
+
+    def _refresh_wallpaper_preview(self):
+        path = self.settings.get("lock_screen", "wallpaper")
+        if path:
+            file = Gtk.FileChooserNative
+            from gi.repository import Gio
+            wallpaper_file = Gio.File.new_for_path(path)
+            if wallpaper_file.query_exists(None):
+                self.wallpaper_picture.set_file(wallpaper_file)
+                self.wallpaper_placeholder.set_visible(False)
+                return
+
+        self.wallpaper_picture.set_file(None)
+        self.wallpaper_placeholder.set_visible(True)
+
     def _wallpaper_row(self, group):
         row = Adw.ActionRow()
         row.set_title("Background image")
@@ -216,11 +261,13 @@ class MainWindow(Adw.ApplicationWindow):
             if selected is not None and selected.get_path():
                 self.settings.set("lock_screen", "wallpaper", selected.get_path())
                 self.wallpaper_row.set_subtitle(self._wallpaper_description())
+                self._refresh_wallpaper_preview()
         chooser.destroy()
 
     def _clear_wallpaper(self, _button):
         self.settings.set("lock_screen", "wallpaper", "")
         self.wallpaper_row.set_subtitle(self._wallpaper_description())
+        self._refresh_wallpaper_preview()
 
     def _lock_screen_page(self):
         page = self._page(
@@ -230,6 +277,7 @@ class MainWindow(Adw.ApplicationWindow):
         appearance = self._group(
             page, "Appearance", "Choose the background and its display mode."
         )
+        self._wallpaper_preview(appearance)
         self._wallpaper_row(appearance)
         self._combo_row(
             appearance,
