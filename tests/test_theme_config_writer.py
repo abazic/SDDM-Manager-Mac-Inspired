@@ -29,7 +29,12 @@ class ThemeConfigWriterTests(unittest.TestCase):
         })
         self.assertIn("[General]\n", output)
         self.assertIn("clockSize=110\n", output)
+        self.assertIn("clockPosition=top\n", output)
+        self.assertIn("clockFont=Inter\n", output)
+        self.assertIn("clockWeight=bold\n", output)
+        self.assertIn("messageEnabled=true\n", output)
         self.assertIn("showUserPictures=false\n", output)
+        self.assertIn("showSleep=false\n", output)
         self.assertIn("loginPresentation=Username and password\n", output)
         self.assertNotIn("arbitrary_root_key", output)
 
