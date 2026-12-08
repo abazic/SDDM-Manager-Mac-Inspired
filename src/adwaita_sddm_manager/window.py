@@ -370,6 +370,55 @@ class MainWindow(Adw.ApplicationWindow):
         )
         row.add_suffix(spin)
         clock.add(row)
+        self._combo_row(
+            clock,
+            "Clock position",
+            "Place the clock above, with the login card, or below it.",
+            "lock_screen",
+            "clock_position",
+            ["top", "center", "bottom"],
+        )
+        self._combo_row(
+            clock,
+            "Clock weight",
+            "Choose the clock's font weight.",
+            "lock_screen",
+            "clock_weight",
+            ["light", "normal", "medium", "bold"],
+        )
+
+        font_row = Adw.EntryRow()
+        font_row.set_title("Clock font family")
+        font_row.set_text(self.settings.get("lock_screen", "clock_font"))
+        font_row.connect(
+            "changed",
+            lambda widget: self.settings.set(
+                "lock_screen", "clock_font", widget.get_text()
+            ),
+        )
+        clock.add(font_row)
+
+        message_group = self._group(
+            page, "Welcome message", "An optional message displayed above the login fields."
+        )
+        self._switch_row(
+            message_group,
+            "Show welcome message",
+            "Display the custom message on the greeter.",
+            "lock_screen",
+            "message_enabled",
+        )
+        message_row = Adw.EntryRow()
+        message_row.set_title("Message")
+        message_row.set_text(self.settings.get("lock_screen", "message"))
+        message_row.set_max_length(1600)
+        message_row.connect(
+            "changed",
+            lambda widget: self.settings.set(
+                "lock_screen", "message", widget.get_text()
+            ),
+        )
+        message_group.add(message_row)
         return page
 
     def _user_picture_page(self):
