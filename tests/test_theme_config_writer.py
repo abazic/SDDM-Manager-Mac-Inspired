@@ -14,7 +14,14 @@ from adwaita_sddm_manager.theme_config_writer import (
 class ThemeConfigWriterTests(unittest.TestCase):
     def test_serializes_only_allowlisted_theme_keys(self):
         output = serialize_theme_config({
-            "lock_screen": {"clock_size": 110, "message": "Hello"},
+            "lock_screen": {
+                "clock_size": 110,
+                "clock_position": "top",
+                "clock_font": "Inter",
+                "clock_weight": "bold",
+                "message_enabled": True,
+                "message": "Hello",
+            },
             "user_picture": {"enabled": False},
             "login_options": {"presentation": "Username and password"},
             "power_options": {"sleep": False, "restart": True, "shutdown": True},
