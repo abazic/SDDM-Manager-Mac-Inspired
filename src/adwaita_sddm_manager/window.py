@@ -38,6 +38,7 @@ class MainWindow(Adw.ApplicationWindow):
         split.set_sidebar(self._build_sidebar())
         split.set_content(self._build_content())
         self.set_content(split)
+        self.nav_list.select_row(self.nav_list.get_row_at_index(0))
 
     def _build_sidebar(self):
         sidebar = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
@@ -84,7 +85,6 @@ class MainWindow(Adw.ApplicationWindow):
         note.set_margin_end(8)
         sidebar.append(note)
 
-        self.nav_list.select_row(self.nav_list.get_row_at_index(0))
         return Adw.NavigationPage.new(sidebar, "Settings")
 
     def _build_content(self):
