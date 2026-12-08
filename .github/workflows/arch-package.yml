@@ -1,0 +1,39 @@
+name: Arch package
+
+on:
+  push:
+    branches:
+      - feat/safe-apply-managed-theme
+  pull_request:
+
+jobs:
+  build-package:
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:base-devel
+    steps:
+      - name: Prepare build container
+        run: |
+          pacman -Syu --noconfirm --needed git nodejs sudo
+          pacman -S --noconfirm --needed \
+            gtk4 libadwaita libplasma plasma-workspace plasma5support \
+            polkit python python-gobject python-build python-installer \
+            python-setuptools python-wheel qt6-5compat qt6-declarative \
+            qt6-svg sddm
+
+      - uses: actions/checkout@v4
+
+      - name: Build package as an unprivileged user
+        run: |
+          useradd --create-home builder
+          chown -R builder:builder "$GITHUB_WORKSPACE"
+          su builder -s /bin/bash -c \
+            "cd '$GITHUB_WORKSPACE' && makepkg --noconfirm --cleanbuild --nodeps"
+
+      - name: Verify package contents
+        run: |
+          package_file="$(find "$GITHUB_WORKSPACE" -maxdepth 1 -name '*.pkg.tar.zst' -print -quit)"
+          test -n "$package_file"
+          bsdtar -tf "$package_file" | grep -q '^usr/bin/adwaita-sddm-manager$'
+          bsdtar -tf "$package_file" | grep -q '^usr/bin/adwaita-sddm-manager-apply-helper$'
+          bsdtar -tf "$package_file" | grep -q '^usr/share/adwaita-sddm-manager/theme/mactahoe/Main.qml$'
