@@ -129,7 +129,7 @@ def _copy_theme_tree(source, destination):
             os.chmod(target, 0o644)
             _set_root_ownership(target)
         os.chmod(output_dir, 0o755)
-        os.chown(output_dir, 0, 0)
+        _set_root_ownership(output_dir)
 
 
 def _copy_wallpaper(settings, staging, uid):
@@ -236,7 +236,7 @@ def _atomic_write(path, content, mode=0o644):
             stream.flush()
             os.fsync(stream.fileno())
         os.replace(temporary_name, path)
-        os.chown(path, 0, 0)
+        _set_root_ownership(path)
         directory_fd = os.open(path.parent, os.O_RDONLY)
         try:
             os.fsync(directory_fd)
@@ -333,7 +333,7 @@ def apply(source, settings_json):
             override = override.rstrip() + f"\nbackground={wallpaper_name}\n"
         (staging / "theme.conf.user").write_text(override, encoding="utf-8")
         os.chmod(staging / "theme.conf.user", 0o644)
-        os.chown(staging / "theme.conf.user", 0, 0)
+        _set_root_ownership(staging / "theme.conf.user")
         _write_managed_metadata(staging)
 
         os.chmod(staging, 0o755)
