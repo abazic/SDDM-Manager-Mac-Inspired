@@ -1,4 +1,4 @@
-# Adwaita SDDM Manager
+# Mac SDDM Manager
 
 A GNOME-native configuration and customization studio for an **already-installed MacTahoe / Tahoe-inspired SDDM theme** on Linux.
 
