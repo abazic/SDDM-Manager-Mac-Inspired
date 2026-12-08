@@ -113,9 +113,29 @@ class MainWindow(Adw.ApplicationWindow):
         appearance_note = Gtk.Label(label="Appearance follows your GNOME preferences")
         appearance_note.add_css_class("dim-label")
         footer.append(appearance_note)
+        footer.append(Gtk.Box(hexpand=True))
+
+        self.apply_button = Gtk.Button(label="Apply Changes")
+        self.apply_button.add_css_class("suggested-action")
+        self.apply_button.set_valign(Gtk.Align.CENTER)
+        self.apply_button.connect("clicked", self._on_apply_clicked)
+        footer.append(self.apply_button)
+
         toolbar.add_bottom_bar(footer)
 
         return Adw.NavigationPage.new(toolbar, "Adwaita SDDM Manager")
+
+    def _on_apply_clicked(self, _button):
+        dialog = Adw.MessageDialog.new(
+            self,
+            "Apply backend is not ready",
+            "Your settings are saved locally, but this version cannot install "
+            "the Adwaita Tahoe theme or change SDDM configuration yet. "
+            "No system files have been modified.",
+        )
+        dialog.add_response("close", "Close")
+        dialog.set_default_response("close")
+        dialog.present()
 
     def _page(self, title, description):
         page = Adw.PreferencesPage()
