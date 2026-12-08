@@ -364,7 +364,7 @@ Do not use the development command to apply system changes. During UI developmen
 - [x] Add Lock Screen, User Picture, Login Options, and Power Options prototype pages.
 - [x] Add a user-owned JSON settings store for the prototype controls.
 - [x] Add wallpaper file selection and clear action.
-- [x] Add a bounded clock-size control.
+- [x] Add a bounded clock-size control.\n- [x] Add an Apply Changes UI entry point with an explicit not-yet-available notice (no system writes).
 - [x] Follow GNOME light/dark, accent-color, and high-contrast preferences using Libadwaita defaults.
 - [ ] Establish final Tahoe-inspired visual polish while preserving GNOME accessibility.
 
