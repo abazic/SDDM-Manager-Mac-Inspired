@@ -43,7 +43,11 @@ class ThemeConfigTests(unittest.TestCase):
         with self.assertRaises(SettingsValidationError):
             build_theme_config({"lock_screen": {"clock_weight": "ultra-heavy"}})
 
-    def test_rejects_non_string_enum(self):\n        with self.assertRaises(SettingsValidationError):\n            build_theme_config({"lock_screen": {"clock_weight": ["bold"]}})\n\n    def test_rejects_non_boolean_switch(self):
+    def test_rejects_non_string_enum(self):
+        with self.assertRaises(SettingsValidationError):
+            build_theme_config({"lock_screen": {"clock_weight": ["bold"]}})
+
+    def test_rejects_non_boolean_switch(self):
         with self.assertRaises(SettingsValidationError):
             build_theme_config({"user_picture": {"enabled": "yes"}})
 
