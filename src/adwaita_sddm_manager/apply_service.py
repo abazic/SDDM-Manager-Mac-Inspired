@@ -63,7 +63,7 @@ def _run_helper(arguments, runner=None):
 
 def apply_theme(settings, theme_source=None, runner=None):
     """Ask PolicyKit to install and activate the managed theme derivative."""
-    source = Path(theme_source or bundled_theme_directory()).expanduser().resolve()
+    source = Path(theme_source or bundled_theme_directory()).expanduser()
     payload = json.dumps(settings, separators=(",", ":"), ensure_ascii=False)
     return _run_helper(
         ["apply", "--source", str(source), "--settings-json", payload],
