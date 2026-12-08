@@ -368,19 +368,19 @@ Do not use the development command to apply system changes. During UI developmen
 - [x] Follow GNOME light/dark, accent-color, and high-contrast preferences using Libadwaita defaults.
 - [ ] Establish final Tahoe-inspired visual polish while preserving GNOME accessibility.
 
-The UI foundation includes local wallpaper selection, an in-app image preview, and clock-size persistence. A pure-Python settings contract validates values before they reach preview/apply services. The first Adwaita Tahoe QML bundle uses documented SDDM greeter context objects for login, session selection, and supported power actions, but remains an early scaffold: runtime validation with `sddm-greeter-qt6` is pending, and avatar visibility and clock placement are not fully implemented. The theme configuration writer emits an allowlisted `theme.conf.user` override atomically. The isolated preview service copies the theme into a private temporary directory, writes the override there, and launches `sddm-greeter-qt6 --test-mode --theme PATH`. The UI now exposes Preview / Stop Preview and cleans up the process when the application closes. The preview path does not install the theme, modify system SDDM configuration, or restart SDDM. Actual rendering still needs verification on the target Arch system.
+The UI foundation includes local wallpaper selection, an in-app image preview, and clock-size persistence. A pure-Python settings contract validates values before they reach preview/apply services. The Adwaita Tahoe QML theme now implements wallpaper display modes, configurable clock placement and typography, optional welcome text, user selection with avatar visibility, session selection, and capability-checked power actions. It uses SDDM's model roles inside delegates rather than assuming its C++ list models expose JavaScript ListModel methods. Runtime validation of all these paths on the target Arch packages remains pending. The theme configuration writer emits an allowlisted `theme.conf.user` override atomically. The isolated preview service copies the theme into a private temporary directory, writes the override there, and launches `sddm-greeter-qt6 --test-mode --theme PATH`. The UI now exposes Preview / Stop Preview and cleans up the process when the application closes. The preview path does not install the theme, modify system SDDM configuration, or restart SDDM. Actual rendering still needs verification on the target Arch system.
 
 ### Phase 2 — Bundled SDDM theme
 - [x] Define a versioned, validated Python settings contract shared by future UI, preview, and apply services.
 - [x] Add unit tests for defaults, legacy UI settings, enum allowlists, type checks, and bounds.
 - [x] Add writer tests for allowlisted keys, atomic output, file permissions, and rejection of system paths.
 - [x] Add the initial Qt 6 / QML theme bundle (`Main.qml`, `metadata.desktop`, and `theme.conf`).
-- [ ] Complete and validate wallpaper loading and display modes.
-- [ ] Complete clock placement, font, weight, and size controls.
-- [ ] Implement message display.
-- [ ] Complete user list and username/password presentation, including avatar visibility.
-- [ ] Implement supported power actions.
-- [ ] Verify authentication and keyboard behavior with SDDM.
+- [x] Implement wallpaper loading and Fill/Fit/Center display modes (runtime edge-case validation pending).
+- [x] Implement top/center/bottom clock placement, font family, weight, and size.
+- [x] Implement optional welcome message display.
+- [x] Implement user selection and conditional avatar display using SDDM model roles.
+- [x] Wire supported sleep, restart, and shutdown actions with capability checks.
+- [ ] Verify authentication, keyboard navigation, avatar loading, and all layouts with SDDM on target Arch packages.
 
 ### Phase 3 — Backend and safe apply
 - [x] Implement validated, deterministic `theme.conf.user` generation for user-owned preview directories.
