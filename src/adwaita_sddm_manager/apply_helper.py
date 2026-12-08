@@ -252,27 +252,32 @@ def _remove_path(path):
 
 
 def _backup_current_state():
+    if THEME_TARGET.is_symlink() or CONFIG_TARGET.is_symlink():
+        raise ApplyFailure("Refusing to replace a symbolic-link managed target.")
+
     stamp = f"{time.time_ns()}"
     backup = BACKUP_ROOT / stamp
     backup.mkdir(mode=0o700, parents=True)
     had_theme = THEME_TARGET.exists()
     had_config = CONFIG_TARGET.exists()
+    state = {"had_theme": had_theme, "had_config": had_config}
 
-    if THEME_TARGET.is_symlink() or CONFIG_TARGET.is_symlink():
-        raise ApplyFailure("Refusing to replace a symbolic-link managed target.")
-    if had_theme:
-        os.replace(THEME_TARGET, backup / "theme")
-    if had_config:
-        shutil.copy2(CONFIG_TARGET, backup / "sddm.conf")
-        os.chmod(backup / "sddm.conf", 0o600)
-
-    state = {
-        "had_theme": had_theme,
-        "had_config": had_config,
-    }
-    (backup / "state.json").write_text(json.dumps(state) + "\n", encoding="utf-8")
-    os.chmod(backup / "state.json", 0o600)
-    return backup, state
+    try:
+        if had_theme:
+            os.replace(THEME_TARGET, backup / "theme")
+        if had_config:
+            shutil.copy2(CONFIG_TARGET, backup / "sddm.conf")
+            os.chmod(backup / "sddm.conf", 0o600)
+        (backup / "state.json").write_text(
+            json.dumps(state) + "\\n", encoding="utf-8"
+        )
+        os.chmod(backup / "state.json", 0o600)
+        return backup, state
+    except Exception:
+        if had_theme and (backup / "theme").exists() and not THEME_TARGET.exists():
+            os.replace(backup / "theme", THEME_TARGET)
+        shutil.rmtree(backup, ignore_errors=True)
+        raise
 
 
 def _restore_backup(backup, state):
