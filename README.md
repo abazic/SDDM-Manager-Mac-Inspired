@@ -216,7 +216,7 @@ Never provide a generic root shell, arbitrary command runner, or unrestricted fi
 
 ## Build a local Arch package
 
-A personal VCS package recipe is provided in the repository root. It follows
+A personal VCS package recipe is provided in `packaging/arch/`. It follows
 the Arch Python packaging workflow and builds from the
 `feat/safe-apply-managed-theme` branch.
 
@@ -224,6 +224,7 @@ Install the build tools and create/install the package:
 
 ```bash
 sudo pacman -S --needed base-devel git
+cd packaging/arch
 makepkg -si
 ```
 
