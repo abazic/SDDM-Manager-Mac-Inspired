@@ -191,7 +191,7 @@ Rectangle {
                     clip: true
                     spacing: 4
                     currentIndex: userModel.lastIndex >= 0 ? userModel.lastIndex : 0
-                    delegate: ItemDelegate {
+                    delegate: QQC2.ItemDelegate {
                         property string userName: model.name
                         property string userIcon: model.icon
                         width: ListView.view.width
