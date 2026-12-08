@@ -36,7 +36,7 @@ Rectangle {
         }
         loginBusy = true
         statusMessage = "Signing in…"
-        sddm.login(usernameField.text, passwordField.text, sessionBox.index)
+        sddm.login(usernameField.text, passwordField.text, sessionBox.currentIndex)
     }
 
     Connections {
@@ -227,11 +227,11 @@ Rectangle {
                     onAccepted: root.attemptLogin()
                 }
 
-                ComboBox {
+                QQC2.ComboBox {
                     id: sessionBox
                     width: parent.width
                     model: sessionModel
-                    index: sessionModel.lastIndex
+                    currentIndex: sessionModel.lastIndex >= 0 ? sessionModel.lastIndex : 0
                     enabled: !root.loginBusy
                 }
 
