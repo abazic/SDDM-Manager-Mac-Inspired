@@ -5,9 +5,6 @@ validation can be used by the UI, preview service, and future apply helper.
 It does not write system files or execute commands.
 """
 
-from copy import deepcopy
-
-
 SCHEMA_VERSION = 1
 ALLOWED_WALLPAPER_MODES = {"Fill", "Fit", "Center"}
 ALLOWED_CLOCK_POSITIONS = {"top", "center", "bottom"}
@@ -30,7 +27,7 @@ def _require_bool(value, field):
 
 
 def _require_choice(value, choices, field):
-    if value not in choices:
+    if not isinstance(value, str) or value not in choices:
         allowed = ", ".join(sorted(choices))
         raise SettingsValidationError(f"{field} must be one of: {allowed}")
     return value
@@ -41,7 +38,7 @@ def _require_text(value, field, max_length):
         raise SettingsValidationError(f"{field} must be text")
     if len(value) > max_length:
         raise SettingsValidationError(f"{field} is too long")
-    if any(ord(char) < 32 and char not in "\\n\\t" for char in value):
+    if any(ord(char) < 32 and char not in ("\\n", "\\t") for char in value):
         raise SettingsValidationError(f"{field} contains control characters")
     return value
 
@@ -76,13 +73,13 @@ def build_theme_config(settings):
             f"clock_size must be between {MIN_CLOCK_SIZE} and {MAX_CLOCK_SIZE}"
         )
 
-    font = _require_text(lock.get("clock_font", "system-ui"), "clock_font", MAX_FONT_LENGTH)
+    font = _require_text(
+        lock.get("clock_font", "system-ui"), "clock_font", MAX_FONT_LENGTH
+    )
     if not font.strip():
         raise SettingsValidationError("clock_font cannot be empty")
 
-    message = _require_text(
-        lock.get("message", ""), "message", MAX_MESSAGE_LENGTH
-    )
+    message = _require_text(lock.get("message", ""), "message", MAX_MESSAGE_LENGTH)
 
     return {
         "schema_version": SCHEMA_VERSION,
@@ -135,7 +132,7 @@ def build_theme_config(settings):
 
 def default_theme_config():
     """Return a fresh default theme configuration."""
-    return build_theme_config(deepcopy({
+    return build_theme_config({
         "lock_screen": {
             "wallpaper": "",
             "wallpaper_mode": "Fill",
@@ -150,4 +147,4 @@ def default_theme_config():
         "user_picture": {"enabled": True},
         "login_options": {"presentation": "User list"},
         "power_options": {"sleep": True, "restart": True, "shutdown": True},
-    }))
+    })
