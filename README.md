@@ -1,282 +1,197 @@
 # Adwaita SDDM Manager
 
-A GNOME-native settings application for configuring a macOS Tahoe-inspired SDDM login screen on Arch Linux.
+A GNOME-native configuration and customization studio for an **already-installed MacTahoe / Tahoe-inspired SDDM theme** on Linux.
 
-> **Project status: Specification / early development.** This README defines the product scope and implementation plan. Features described here are targets, not claims that the application is already implemented.
+> **Project status: early development.** This README is the product and engineering contract. A checkbox or described capability is not a claim that it is implemented or runtime-verified.
 
-## Overview
+## Product direction
 
-Adwaita SDDM Manager provides a focused, visual settings experience inspired by the relevant parts of macOS System Settings. It configures one bundled SDDM theme, **Adwaita Tahoe**, so users do not need to edit SDDM configuration files or QML by hand.
+This application does **not** create a login theme from scratch and does **not** merely switch between installed themes.
 
-The project deliberately does **not** aim to be a general-purpose SDDM configuration editor. It exposes only user-facing login-screen controls that have a clear macOS analogue and that the bundled theme can implement reliably.
+Its purpose is to take the MacTahoe-style SDDM theme already installed on the user's system and **extend its real customization capabilities**. The application provides a polished GTK 4 + Libadwaita control center; the theme's Qt Quick / QML implementation is extended where necessary so that settings in the app produce actual changes in the SDDM greeter.
 
-### Product principles
+The existing theme is the visual and functional foundation. Preserve its Tahoe identity, layout, assets, animations, authentication flow, and interaction behavior wherever possible. Add configurability without replacing its design with an unrelated theme.
 
-- **Simple:** no raw SDDM, Qt, QML, or INI configuration screens.
-- **Visual:** wallpaper and login-screen preview are central to the experience.
-- **GNOME-native:** GTK 4 and Libadwaita, with GNOME conventions and accessibility.
-- **Standalone integration:** ships as a normal Settings-category desktop application with its own Libadwaita sidebar. It does not claim to be a third-party GNOME Control Center panel; upstream GNOME Control Center does not provide a stable general-purpose plugin API for arbitrary external panels.
-- **Safe:** the desktop application runs unprivileged; a narrowly scoped privileged helper applies system changes.
-- **Honest controls:** never show a setting that the active bundled theme or SDDM backend cannot actually honor.
-- **Reversible:** back up files before applying changes and provide restore defaults / rollback.
+### Core product principles
+
+- **Extend, don't replace:** build on the user's installed MacTahoe/Tahoe SDDM theme.
+- **Preserve the original:** never destructively edit the upstream/system theme in place as the default workflow.
+- **Real controls only:** every visible setting must map to a verified QML/configuration capability and visibly affect the greeter.
+- **Capability-aware:** inspect the selected theme and expose only settings that can be supported safely.
+- **GNOME-native control center:** GTK 4 + Libadwaita for the desktop application; Qt 6 Quick / QML for the greeter.
+- **Safe preview:** preview an isolated working copy, never the live greeter.
+- **Reversible apply:** back up managed files, validate before activation, and support rollback.
+- **No hidden system administration:** do not change the display manager, PAM, accounts, sessions, or unrelated SDDM settings.
 
 ## Target platform
 
-| Area | Target |
+| Area | Initial target |
 |---|---|
-| Distribution | Arch Linux (initial target) |
+| Distribution | Arch Linux / Arch-based distributions |
 | Desktop environment | GNOME 50 |
 | Display manager | SDDM |
 | Settings application | GTK 4 + Libadwaita |
 | Application language | Python 3 + PyGObject |
-| SDDM theme | Qt 6 Quick / QML |
-| Authorization | PolicyKit |
+| Greeter theme | Existing Qt 6 Quick / QML MacTahoe or Tahoe-derived theme |
+| Authorization | PolicyKit for narrowly scoped system operations |
 | Initial packaging | Arch Linux PKGBUILD |
 
-Other distributions and GNOME versions may be supported later, but are not part of the initial compatibility promise.
+Compatibility with other distributions, SDDM versions, or Qt versions must be verified before being advertised.
 
-## Scope
+## Intended user workflow
 
-### Included settings
+1. **Discover:** detect the installed SDDM theme directory and the currently active theme from the effective SDDM configuration.
+2. **Inspect:** read `metadata.desktop`, `theme.conf`, `theme.conf.user`, QML files, and available assets. Build a capability profile based on actual implementation—not assumptions based on a theme's name.
+3. **Create a managed derivative:** copy the selected theme into an application-managed theme directory. Preserve the source theme unchanged. Give the derivative its own theme identity/metadata where required.
+4. **Customize:** show controls for supported features. Extend QML and configuration handling when a desired feature is not currently exposed by the source theme.
+5. **Preview:** render the managed derivative in SDDM test mode from a user-owned temporary copy.
+6. **Apply:** after explicit user confirmation and authorization, install/update the managed derivative and configure SDDM to use it.
+7. **Restore:** allow the user to switch back to the original theme and restore the previous managed configuration.
 
-The UI follows the macOS-style grouping and vocabulary, while only exposing controls that can be implemented by the bundled SDDM theme.
+The application must clearly distinguish the **original theme**, the **managed working derivative**, and the **currently active theme**.
 
-| App page | Setting | Implementation |
-|---|---|---|
-| **Lock Screen** | Background image | Select a local image and preview it |
-| **Lock Screen** | Wallpaper display mode | Fill / fit / center, implemented by the theme |
-| **Lock Screen** | Large clock | Show or hide the clock |
-| **Lock Screen** | Clock position | Supported preset positions, not arbitrary coordinates |
-| **Lock Screen** | Clock font and weight | Choose from installed fonts and supported weights |
-| **Lock Screen** | Clock size | Bounded size control |
-| **Lock Screen** | Lock-screen message | Optional user-defined message |
-| **User Picture** | Login avatar | Select an image for the selected local user, where supported by SDDM's user model |
-| **Login Options** | Login presentation | User list or username/password form |
-| **Login Options** | Password hint | Not included unless a secure, real backend implementation exists; SDDM does not provide macOS password-hint behavior by default |
-| **Power Options** | Sleep / Restart / Shut Down visibility | Show or hide the corresponding theme actions when the greeter and system support them |
+## Theme development strategy
 
-### macOS concepts intentionally not reproduced
+### Preserve upstream files
 
-Some macOS Lock Screen options do not map to a login greeter:
+Do not directly patch files under `/usr/share/sddm/themes/<upstream-theme>` as the normal development or apply path. Package upgrades may overwrite those changes, and modifying the original makes rollback difficult.
 
-- Screen-saver start timers.
-- Display-off timers for battery or power adapter.
-- macOS-specific “require password after screen saver” timing.
-- macOS account and FileVault controls.
+Instead:
 
-These belong to the running desktop, power-management stack, or macOS account system—not to SDDM's login theme. They will not be presented as SDDM settings.
+- Identify the selected installed theme by its metadata and directory.
+- Copy it to a dedicated application-managed theme directory, for example:
+  `/usr/share/sddm/themes/adwaita-sddm-manager-tahoe/`.
+- Preserve the source theme's QML structure, components, assets, fonts, and behavior.
+- Apply deliberate, minimal patches to the managed derivative only.
+- Record the source theme ID, source path, source version/hash, and customization schema in application metadata.
+- Detect when the upstream source changes and report that the managed derivative may need rebasing. Do not silently overwrite user customizations.
+- Keep licensing and attribution notices from the original theme. Verify the source theme's license before copying, modifying, or redistributing it.
 
-### Out of scope
+The exact managed directory and activation strategy must be finalized after inspecting the installed theme and its license. The original theme must remain available as a fallback.
 
-- General SDDM administration or arbitrary configuration editing.
-- Theme marketplace / third-party theme manager.
-- Editing arbitrary QML or theme configuration keys.
-- Changing the active display manager.
-- Changing desktop sessions, keyboard layouts, monitor layout, or system-wide power policy.
-- Managing passwords, PAM, authentication policy, or user accounts.
-- Applying macOS artwork, fonts, icons, or other proprietary assets without permission.
+### QML extension rules
 
-## UX and visual design
-
-### Design direction: macOS Tahoe Glass
-
-The application should evoke the visual language of macOS Tahoe while remaining a genuine GNOME application. The first implementation is a standalone native app with an in-app navigation sidebar, discoverable from GNOME's application search. It is not a GNOME Shell extension and does not patch GNOME Control Center.
-
-The application should:
-
-- Libadwaita navigation and interaction patterns.
-- A compact sidebar or Adw.NavigationSplitView-style layout.
-- Rounded preview surfaces and restrained translucent/glass-inspired layers.
-- Light and dark appearance following the GNOME system preference.
-- System accent color and high-contrast preference through Libadwaita.
-- No hard-coded light/dark palettes or forced application theme.
-- Clear typography, spacing, and keyboard navigation.
-- No imitation of macOS window controls that conflicts with GNOME conventions.
-- No custom CSS that makes controls inaccessible or unreadable.
-
-The **login screen theme** may use a stronger Tahoe-inspired visual treatment (blur-like panels, translucent surfaces, large clock, and wallpaper composition). The settings app itself remains GTK 4 / Libadwaita.
-
-**Theme-following behavior:** the app follows GNOME's light/dark preference, system accent color, and high-contrast mode using standard Libadwaita widgets and style APIs. It does not promise to reproduce arbitrary third-party GTK theme CSS: Libadwaita intentionally provides its own consistent widget styling. The app must not force a custom dark/light palette or hard-code accent colors.
-
-### Navigation
-
-1. **Lock Screen** — wallpaper, clock, and message.
-2. **User Picture** — login avatar.
-3. **Login Options** — user-list or username/password presentation.
-4. **Power Options** — visibility of supported power actions.
-
-The main page includes a prominent preview and an **Apply Changes** action. Unsaved changes must be clearly indicated. **Preview** must never modify the installed production theme or active SDDM configuration.
-
-## Live preview
-
-Live preview is a required product feature.
-
-### Expected flow
-
-1. The user changes one or more settings in the GTK application.
-2. The application writes a temporary, validated preview configuration in a user-owned runtime/cache directory.
-3. The preview service launches the bundled QML theme using SDDM's greeter test mode, if supported by the installed SDDM version.
-4. The preview appears in a separate window/process; it must not replace or restart the active display manager.
-5. The user can return to the settings app and continue editing, or close the preview.
-6. **Apply Changes** is a separate action that installs the theme/configuration system-wide after authorization.
-
-The exact test-mode command-line options and behavior must be verified against the installed SDDM version during implementation. If a particular SDDM build cannot safely render the test theme, the application must report that limitation and offer a non-interactive static preview rather than silently falling back to modifying the live greeter.
-
-### Preview isolation requirements
-
-- Preview data must be separate from production data.
-- Preview must not write to `/etc`, `/usr/share/sddm`, or other system locations.
-- Preview must not restart, stop, or replace SDDM.
-- Preview processes must be terminated when the preview window closes.
-- User-provided paths and text must be validated before being passed to QML.
-
-## Architecture
-
-The project has two distinct UI technologies because SDDM themes use Qt Quick while the settings application is a GNOME application.
-
-```text
-┌──────────────────────────────────────────────┐
-│ GTK 4 + Libadwaita application                │
-│ Pages · controls · wallpaper picker · preview│
-└──────────────────────┬───────────────────────┘
-                       │ typed settings model
-             ┌─────────┴──────────┐
-             │                    │
-      Preview service       Apply service
-      user session          PolicyKit request
-             │                    │
-      temporary theme       privileged helper
-      configuration               │
-             │             validated file operations
-      SDDM greeter test            │
-      mode (isolated)       /usr/share/sddm/themes/
-                             /etc/sddm.conf.d/
-                                    │
-                             SDDM greeter
-                                    │
-                         Adwaita Tahoe QML theme
-```
-
-### Components
-
-| Component | Responsibility |
-|---|---|
-| GTK application | User interface, settings state, validation, preview controls |
-| Settings model | Typed, versioned representation of supported options |
-| Theme package | Bundled QML theme and its assets |
-| Theme configuration writer | Converts validated settings to the theme's supported configuration format |
-| Preview service | Creates isolated preview data and starts/stops test-mode greeter |
-| Privileged helper | Performs a small allowlist of privileged filesystem operations |
-| PolicyKit | Requests administrator authorization for system changes |
-| Backup/restore service | Saves previous managed files and restores them when requested |
+- Understand the existing QML structure before editing it.
+- Prefer small, isolated changes and reusable components over replacing `Main.qml`.
+- Preserve SDDM's authentication contract, prompts, keyboard behavior, session selection, user model, and power-action handling.
+- Use documented SDDM greeter APIs. Do not assume SDDM C++ models expose JavaScript `ListModel` methods such as `.get()`.
+- Qualify Qt Quick Controls types when necessary to avoid collisions with SDDM-provided QML types.
+- Do not assume a configuration key exists merely because a QML file references `config.someKey`; inspect defaults, fallbacks, and actual use.
+- Every new setting needs a default, validation, a documented configuration key, QML behavior, and tests.
+- Do not expose arbitrary QML, JavaScript, shell commands, or unrestricted INI keys in the UI.
 
 ### Configuration ownership
 
-Use a versioned application settings model as the source of truth. Do not expose arbitrary SDDM keys in the UI.
+The application should maintain its own typed settings model and serialize only the keys implemented by the managed theme.
 
-Suggested user-side settings file:
+- Inspect both `theme.conf` and `theme.conf.user` in the source theme.
+- Preserve existing configuration values and unrelated keys when updating managed overrides.
+- Treat theme configuration as theme-specific; do not assume all SDDM themes support the same keys.
+- Prefer a theme adapter/profile that describes supported controls, defaults, allowed values, and serialization rules.
+- Keep application preferences in:
+  `$XDG_CONFIG_HOME/adwaita-sddm-manager/settings.json`.
+- Keep generated preview data in a user-owned runtime/cache directory.
+- Keep managed theme files and SDDM activation configuration separate from user preferences.
 
-```text
-$XDG_CONFIG_HOME/adwaita-sddm-manager/settings.json
-```
+The current installed theme being investigated is `tahoe-sddm-dark`, with its source under `/usr/share/sddm/themes/tahoe-sddm-dark`. This is a development-machine observation, not a hard-coded assumption. The app must discover themes dynamically.
 
-Suggested managed system paths (final paths must be confirmed in the PKGBUILD):
+## Initial theme investigation
 
-```text
-/usr/share/sddm/themes/adwaita-tahoe/
-/etc/sddm.conf.d/90-adwaita-sddm-manager.conf
-```
+Before adding controls, inspect the selected theme:
 
-The application should configure SDDM to use the bundled theme through a dedicated, clearly named drop-in. It must preserve unrelated SDDM configuration and must not overwrite files it does not own.
+- `metadata.desktop`: theme identity, main QML entry point, configuration file, Qt version, and license/attribution.
+- `theme.conf`: shipped defaults.
+- `theme.conf.user`: local overrides and existing user configuration.
+- `Main.qml` and component QML files: actual visual structure and behavior.
+- `config.*` references: configuration values consumed by QML.
+- SDDM model usage: users, avatars, sessions, authentication, and power capabilities.
+- Assets and fonts: file formats, licensing, and greeter-readable paths.
 
-The theme's user-facing values should be passed using the SDDM theme configuration mechanism (for example, a managed theme configuration override where supported by the installed SDDM version). Confirm the exact precedence and behavior against SDDM documentation and the target package before implementation.
+Produce a capability inventory before implementing the settings UI. Classify each candidate setting as:
+1. already configurable through a supported key;
+2. present in QML but not exposed through configuration;
+3. requiring a small QML extension;
+4. unsupported or unsafe to implement.
 
-### Example settings model
+Only categories 1–3 should become controls, and category 3 requires a deliberate theme patch plus preview/runtime tests.
 
-This is an application-owned JSON model, not an SDDM configuration file:
+## Candidate customization areas
 
-```json
-{
-  "schema_version": 1,
-  "lock_screen": {
-    "wallpaper": "",
-    "wallpaper_mode": "fill",
-    "clock_enabled": true,
-    "clock_position": "center",
-    "clock_font": "system-ui",
-    "clock_weight": "light",
-    "clock_size": 92,
-    "message_enabled": false,
-    "message": ""
-  },
-  "user_picture": {
-    "enabled": true
-  },
-  "login_options": {
-    "presentation": "user-list"
-  },
-  "power_options": {
-    "sleep": true,
-    "restart": true,
-    "shutdown": true
-  }
-}
-```
+These are **investigation targets**, not promises that every MacTahoe theme supports them:
 
-Implementation requirements:
+| Area | Possible controls | Required verification |
+|---|---|---|
+| Background | Wallpaper, fill/fit/center, blur, dim/overlay | Existing background component and image-loading behavior |
+| Clock | Visibility, format, size, font, weight, position | Clock component, anchors/layout, configuration access |
+| User area | Avatar visibility/size, user-list presentation | SDDM user model, avatar behavior, layout constraints |
+| Login form | Field/button appearance, placement, prompt text | Authentication flow and existing QML components |
+| Session selector | Visibility, layout, default selection | SDDM session model and session-selection behavior |
+| Power actions | Visibility and presentation of sleep/restart/shutdown | SDDM capabilities and existing action components |
+| Typography | Supported font family, size, weight | Font availability, licensing, and QML font handling |
+| Layout | Carefully bounded spacing and alignment presets | Responsive behavior across resolutions and scaling |
 
-- Validate the schema version and migrate older settings when needed.
-- Use enums/allowlists for modes, positions, and font weights.
-- Bound numeric values such as clock size.
-- Treat all user-provided strings as untrusted input.
-- Do not allow arbitrary QML expressions, shell commands, or configuration keys.
+Do not add macOS Lock Screen settings that have no SDDM greeter equivalent, such as screen-saver timers, display-off schedules, FileVault controls, or account security policy.
 
-## Theme implementation
+## Application UX
 
-The bundled theme is named **Adwaita Tahoe** and is implemented in Qt Quick / QML.
+The desktop application is a standalone GNOME app, not a third-party GNOME Control Center panel.
 
-Expected QML building blocks:
+Use GTK 4 and Libadwaita conventions:
 
-```text
-theme/adwaita-tahoe/
-├── Main.qml
-├── components/
-│   ├── Clock.qml
-│   ├── LoginForm.qml
-│   ├── UserList.qml
-│   ├── UserAvatar.qml
-│   ├── Message.qml
-│   └── PowerActions.qml
-├── theme.conf
-└── assets/
-```
+- Navigation sidebar with focused settings pages.
+- Clear status for source theme, managed derivative, and active theme.
+- Controls grouped by visual area (background, clock, users, login, power).
+- Show only capabilities supported by the selected theme profile.
+- Mark settings as modified and provide reset-to-theme-defaults behavior.
+- Keep preview prominent and separate from Apply.
+- Follow GNOME light/dark, accent, and accessibility preferences through Libadwaita.
+- Do not force a custom GTK palette or imitate macOS window controls in ways that conflict with GNOME conventions.
 
-The theme must implement the actual SDDM greeter contract, including authentication prompts, keyboard interaction, session handling where applicable, and power actions exposed by SDDM. A visual mockup alone is not a functioning login theme.
+The application may use Tahoe-inspired visual styling, but it remains a Libadwaita application.
 
-QML must read only documented SDDM greeter APIs and the explicitly supported theme configuration keys. The theme must not assume that every user, avatar, power action, or font exists.
+## Preview architecture
+
+Preview is required and must never alter the live SDDM setup.
+
+1. Copy the managed theme to a private temporary directory owned by the user.
+2. Apply the unsaved settings to that temporary copy only.
+3. Launch `sddm-greeter-qt6 --test-mode --theme <temporary-theme-path>` when supported by the installed SDDM build.
+4. Report QML/runtime errors clearly and keep logs available for diagnosis.
+5. Stop the preview process and remove temporary files when preview ends or the app exits.
+
+Verify the exact greeter executable, options, and runtime behavior on the target SDDM package. If test mode is unavailable or unsafe, report the limitation; never fall back to modifying or restarting the live display manager.
+
+## Apply, activation, and rollback
+
+Applying changes is a separate, explicit operation.
+
+- The GTK process always runs as the regular user.
+- Use a narrow PolicyKit-authorized helper for privileged file operations.
+- Validate the managed theme and its metadata before activation.
+- Back up the current SDDM theme selection and any files owned by this application.
+- Write files atomically and restrict writes to explicit managed paths.
+- Preserve all unrelated SDDM configuration, including existing drop-ins.
+- Change only the theme selection needed to activate the managed derivative.
+- Do not restart SDDM automatically; doing so can terminate the user's graphical session.
+- Explain when changes take effect and provide a clear rollback path.
+- If apply fails, restore the previous managed state and leave the original theme untouched.
+
+Never provide a generic root shell, arbitrary command runner, or unrestricted file-write API.
 
 ## Security and reliability
 
-Security is a core requirement because applying a theme modifies system-owned files.
+- Reject path traversal, unsafe symlinks, unsupported file types, and oversized image assets.
+- Validate all settings at the application boundary and again in the privileged helper.
+- Never interpolate user-controlled data into shell commands.
+- Ensure wallpaper and avatar assets are readable by the greeter; copy them into managed locations where appropriate.
+- Do not assume a user's home directory is accessible to SDDM.
+- Preserve source-theme attribution, license files, and notices.
+- Do not bundle or redistribute proprietary Apple assets without permission.
+- Log useful diagnostic information without recording passwords or authentication secrets.
 
-- The GTK application must never run as root.
-- Use PolicyKit for privileged operations.
-- The helper must expose narrow, explicit operations—not a generic root shell or arbitrary command runner.
-- The helper must accept structured data and validate every field independently.
-- Never interpolate user-provided strings into shell commands.
-- Restrict writes to the application's managed directories and files.
-- Reject path traversal, symlinks escaping managed directories, unsupported file types, and oversized images.
-- Copy selected wallpaper/avatar assets into a managed location; do not depend on a user's home directory being readable by the greeter.
-- Write files atomically (temporary file, fsync where appropriate, then rename).
-- Back up managed files before applying changes.
-- Preserve unrelated SDDM configuration and existing user data.
-- Provide rollback if installation or validation fails.
-- Do not restart SDDM automatically. Restarting a display manager can terminate the current graphical session.
-- Explain that applied changes are intended for the next greeter start/login cycle; clearly communicate when a restart would be required.
+## Development setup
 
-## Dependencies
-
-Initial Arch Linux development dependencies (package names should be verified against the current Arch repositories when packaging):
+Initial Arch Linux packages (verify package names and runtime modules on the target system):
 
 ```bash
 sudo pacman -S --needed \
@@ -284,161 +199,159 @@ sudo pacman -S --needed \
   sddm qt6-declarative git
 ```
 
-Additional runtime dependencies may include the Qt Quick modules required by the bundled theme and PolicyKit integration. The final package must declare all required runtime dependencies explicitly.
-
-## Development setup
-
-The initial project uses Python 3, PyGObject, GTK 4, and Libadwaita.
-
-Suggested development commands once the Python package skeleton exists:
+Create the development environment:
 
 ```bash
-# Install GTK / Python GI bindings from Arch packages first
-sudo pacman -S --needed python python-gobject gtk4 libadwaita
-
 python -m venv --system-site-packages .venv
 source .venv/bin/activate
 pip install -e .
 python -m adwaita_sddm_manager
 ```
 
-Do not use the development command to apply system changes. During UI development, use mock settings and user-owned preview data.
+For Fish shell, activate with:
 
-## Suggested repository layout
+```fish
+source .venv/bin/activate.fish
+```
+
+Do not run the GTK application as root. UI and QML development should use mock settings and isolated user-owned theme copies. Do not test experimental QML changes against the live greeter.
+
+## Suggested architecture
 
 ```text
-.
-├── README.md
-├── LICENSE
-├── pyproject.toml
-├── data/
-│   ├── io.github.adwaita_sddm_manager.desktop
-│   ├── io.github.adwaita_sddm_manager.metainfo.xml
-│   └── icons/
-├── src/
-│   └── adwaita_sddm_manager/
-│       ├── __init__.py
-│       ├── main.py
-│       ├── application.py
-│       ├── ui/
-│       │   ├── window.py
-│       │   ├── lock_screen.py
-│       │   ├── wallpaper.py
-│       │   ├── user_picture.py
-│       │   ├── login_options.py
-│       │   ├── power_options.py
-│       │   └── preview.py
-│       ├── services/
-│       │   ├── settings.py
-│       │   ├── sddm.py
-│       │   ├── theme_config.py
-│       │   ├── wallpaper.py
-│       │   ├── preview.py
-│       │   ├── backup.py
-│       │   └── authorization.py
-│       └── models/
-│           └── settings.py
-├── privileged/
-│   ├── helper.py
-│   └── io.github.adwaita_sddm_manager.policy
-├── theme/
-│   └── adwaita-tahoe/
-│       ├── Main.qml
-│       ├── components/
-│       ├── theme.conf
-│       └── assets/
-├── packaging/
-│   └── arch/
-│       └── PKGBUILD
-└── tests/
-    ├── test_settings.py
-    ├── test_theme_config.py
-    └── test_paths.py
+GTK 4 + Libadwaita application
+    |
+    +-- Theme discovery and active-theme detection
+    |
+    +-- Theme inspector
+    |     +-- metadata.desktop parser
+    |     +-- theme.conf / theme.conf.user parser
+    |     +-- QML capability/profile inspection
+    |
+    +-- Typed settings model
+    |     +-- theme-specific adapter
+    |     +-- validation and migration
+    |
+    +-- Managed theme builder
+    |     +-- copy source theme
+    |     +-- apply minimal QML/config patches
+    |     +-- preserve license and provenance
+    |
+    +-- Preview service
+    |     +-- isolated temporary theme copy
+    |     +-- SDDM greeter test mode
+    |
+    +-- Apply / rollback service
+          +-- PolicyKit helper
+          +-- backup and atomic writes
+          +-- managed SDDM theme activation
 ```
+
+Suggested Python package boundaries:
+
+- `discovery`: locate installed themes and read effective SDDM configuration.
+- `inspection`: inspect metadata, INI configuration, QML references, and capabilities.
+- `profiles`: theme-specific capability definitions and configuration adapters.
+- `settings`: typed, versioned user settings.
+- `theme_builder`: create/update a managed derivative without changing the source.
+- `preview`: isolated preview lifecycle and diagnostics.
+- `apply`: privileged installation, activation, backup, and rollback.
+- `ui`: Libadwaita pages and controls.
+
+The current repository may not yet follow these boundaries exactly. Refactor incrementally; do not rewrite working code wholesale without tests.
 
 ## Development milestones
 
-### Phase 1 — UI foundation
-- [x] Create Python application skeleton.
-- [x] Build the Libadwaita main window and navigation.
-- [x] Add Lock Screen, User Picture, Login Options, and Power Options prototype pages.
-- [x] Add a user-owned JSON settings store for the prototype controls.
-- [x] Add wallpaper file selection and clear action.
-- [x] Add a bounded clock-size control.\n- [x] Add an Apply Changes UI entry point with an explicit not-yet-available notice (no system writes).
-- [x] Follow GNOME light/dark, accent-color, and high-contrast preferences using Libadwaita defaults.
-- [ ] Establish final Tahoe-inspired visual polish while preserving GNOME accessibility.
+### Phase 1 — Correct product foundation
+- [x] Python / GTK 4 / Libadwaita application skeleton.
+- [x] Main window and initial settings navigation prototype.
+- [x] User-side settings persistence and validation prototype.
+- [ ] Update application copy and navigation to describe customization of an installed MacTahoe-derived theme.
+- [ ] Remove assumptions that the app owns a from-scratch bundled theme.
 
-The UI foundation includes local wallpaper selection, an in-app image preview, and clock-size persistence. A pure-Python settings contract validates values before they reach preview/apply services. The Adwaita Tahoe QML theme now implements wallpaper display modes, configurable clock placement and typography, optional welcome text, user selection with avatar visibility, session selection, and capability-checked power actions. It uses SDDM's model roles inside delegates rather than assuming its C++ list models expose JavaScript ListModel methods. Runtime validation of all these paths on the target Arch packages remains pending. The theme configuration writer emits an allowlisted `theme.conf.user` override atomically. The isolated preview service copies the theme into a private temporary directory, writes the override there, and launches `sddm-greeter-qt6 --test-mode --theme PATH`. The UI now exposes Preview / Stop Preview and cleans up the process when the application closes. The preview path does not install the theme, modify system SDDM configuration, or restart SDDM. Actual rendering still needs verification on the target Arch system.
+### Phase 2 — Inspect and identify the source theme
+- [ ] Detect installed SDDM themes and current active theme.
+- [ ] Correctly resolve SDDM configuration files and drop-in precedence.
+- [ ] Inspect theme metadata, license, configuration files, QML structure, and assets.
+- [ ] Build a capability inventory for the selected MacTahoe/Tahoe theme.
+- [ ] Add tests using representative theme fixtures.
 
-### Phase 2 — Bundled SDDM theme
-- [x] Define a versioned, validated Python settings contract shared by future UI, preview, and apply services.
-- [x] Add unit tests for defaults, legacy UI settings, enum allowlists, type checks, and bounds.
-- [x] Add writer tests for allowlisted keys, atomic output, file permissions, and rejection of system paths.
-- [x] Add the initial Qt 6 / QML theme bundle (`Main.qml`, `metadata.desktop`, and `theme.conf`).
-- [x] Implement wallpaper loading and Fill/Fit/Center display modes (runtime edge-case validation pending).
-- [x] Implement top/center/bottom clock placement, font family, weight, and size.
-- [x] Implement optional welcome message display.
-- [x] Implement user selection and conditional avatar display using SDDM model roles.
-- [x] Wire supported sleep, restart, and shutdown actions with capability checks.
-- [ ] Verify authentication, keyboard navigation, avatar loading, and all layouts with SDDM on target Arch packages.
+### Phase 3 — Managed derivative and theme adapters
+- [ ] Define the application-managed derivative directory and unique theme identity.
+- [ ] Copy the source theme without modifying it.
+- [ ] Record source provenance and detect upstream changes.
+- [ ] Implement a theme-specific adapter for the inspected source theme.
+- [ ] Preserve existing configuration and unknown keys when writing managed overrides.
+- [ ] Add QML patches incrementally, with focused tests and clear attribution.
 
-### Phase 3 — Backend and safe apply
-- [x] Implement validated, deterministic `theme.conf.user` generation for user-owned preview directories.
-- [ ] Implement wallpaper/avatar asset installation.
-- [ ] Add PolicyKit helper with a strict operation allowlist.
-- [ ] Add backup, atomic writes, validation, and rollback.
-- [ ] Preserve unrelated SDDM settings.
+### Phase 4 — Real customization controls
+- [ ] Implement background controls supported by the source theme.
+- [ ] Implement clock controls supported by the source theme.
+- [ ] Investigate and implement user/avatar controls.
+- [ ] Investigate and implement login/session presentation controls.
+- [ ] Investigate and implement power-action controls.
+- [ ] Ensure every UI control changes the actual greeter.
+- [ ] Hide or disable unsupported settings with an explanation.
 
-### Phase 4 — Live preview
-- [x] Verify the SDDM greeter CLI contract: `--test-mode` and `--theme PATH` (runtime verification on Arch remains pending).
-- [x] Implement isolated temporary preview configuration and a private copy of the bundled theme.
-- [x] Launch and manage the Qt 6 greeter process; stop it when the preview is closed or the app exits.
-- [x] Keep preview writes inside a private temporary directory; reject symlinks in the bundled theme.
-- [x] Report a clear error when `sddm-greeter-qt6` is unavailable.
-- [ ] Verify the preview visually and validate QML runtime behavior on target Arch packages.
+### Phase 5 — Isolated preview
+- [ ] Preview the managed derivative from a user-owned temporary copy.
+- [ ] Apply unsaved values only to the temporary copy.
+- [ ] Capture and surface QML/greeter diagnostics.
+- [ ] Verify authentication-related UI, keyboard behavior, scaling, and multiple resolutions.
+- [ ] Verify preview never writes to system paths or changes active SDDM configuration.
 
-### Phase 5 — Packaging and release
+### Phase 6 — Safe apply and recovery
+- [ ] Add the narrow PolicyKit helper.
+- [ ] Install/update only the application-managed derivative.
+- [ ] Back up active theme selection and managed files.
+- [ ] Activate the derivative without overwriting unrelated SDDM settings.
+- [ ] Add rollback to the original theme and previous managed state.
+- [ ] Test failed writes, interrupted operations, and package upgrades.
+
+### Phase 7 — Packaging and release
 - [ ] Create and test an Arch PKGBUILD.
 - [ ] Add desktop entry, application icon, and AppStream metadata.
-- [ ] Declare runtime dependencies.
+- [ ] Declare and verify runtime dependencies.
 - [ ] Test install, upgrade, uninstall, and rollback.
-- [ ] Document supported SDDM and GNOME versions.
+- [ ] Document supported theme source versions, SDDM versions, and Qt versions.
 
-## Testing checklist
+## Testing requirements
 
-- [ ] Application launches as a regular user.
-- [ ] Settings persist and reload correctly.
-- [ ] Invalid values and paths are rejected.
-- [ ] Wallpaper files are copied to a greeter-readable location.
-- [ ] Preview does not alter live SDDM configuration.
-- [ ] Preview closes cleanly and leaves no orphan process.
-- [ ] Apply requests authorization only when needed.
-- [ ] Apply changes only files owned by this application.
-- [ ] Existing unrelated SDDM configuration is preserved.
-- [ ] Failed apply restores the previous managed state.
-- [ ] The greeter remains usable with keyboard-only navigation.
-- [ ] Authentication, session selection, and power actions work.
-- [ ] No automatic display-manager restart occurs.
+- [ ] App launches as an unprivileged user.
+- [ ] Theme discovery handles missing, malformed, and unreadable theme directories.
+- [ ] Active-theme detection respects SDDM configuration precedence.
+- [ ] Capability detection does not expose unsupported settings.
+- [ ] Source theme remains byte-for-byte unchanged by preview and apply.
+- [ ] Managed derivative preserves required assets and license notices.
+- [ ] Configuration updates preserve unrelated keys.
+- [ ] QML loads without runtime errors on the target SDDM/Qt packages.
+- [ ] Authentication prompts and keyboard interaction remain functional.
+- [ ] User/session models are handled using the correct SDDM APIs.
+- [ ] Preview leaves no orphan process and changes no production files.
+- [ ] Apply touches only application-managed paths and intended theme selection.
+- [ ] Rollback restores the previous active theme and managed files.
+- [ ] No automatic SDDM restart occurs.
 
-## Design and implementation references
+## References
 
-- [SDDM project](https://github.com/sddm/sddm)
+- [SDDM](https://github.com/sddm/sddm)
 - [SDDM documentation](https://github.com/sddm/sddm/wiki)
 - [ArchWiki: SDDM](https://wiki.archlinux.org/title/SDDM)
-- [GNOME Libadwaita documentation](https://gnome.pages.gitlab.gnome.org/libadwaita/)
-- [GTK documentation](https://docs.gtk.org/gtk4/)
-- [PyGObject documentation](https://pygobject.gnome.org/)
-- [Qt Quick documentation](https://doc.qt.io/qt-6/qtquick-index.html)
-- [PolicyKit documentation](https://www.freedesktop.org/software/polkit/docs/latest/)
+- [Qt Quick](https://doc.qt.io/qt-6/qtquick-index.html)
+- [Qt Quick Controls](https://doc.qt.io/qt-6/qtquickcontrols-index.html)
+- [GNOME Libadwaita](https://gnome.pages.gitlab.gnome.org/libadwaita/)
+- [GTK 4](https://docs.gtk.org/gtk4/)
+- [PyGObject](https://pygobject.gnome.org/)
+- [PolicyKit](https://www.freedesktop.org/software/polkit/docs/latest/)
 
-## Naming and branding
+## Naming and attribution
 
 - Application: **Adwaita SDDM Manager**
-- Bundled theme: **Adwaita Tahoe**
-- Design inspiration: macOS Tahoe
-- This is an independent Linux project and is not affiliated with or endorsed by Apple.
+- Theme foundation: **the user's installed MacTahoe / Tahoe-inspired SDDM theme**
+- The application is an independent Linux project and is not affiliated with or endorsed by Apple.
+- Preserve the original theme author's attribution and license.
 - Do not redistribute Apple-owned wallpapers, icons, fonts, or other proprietary assets unless their licenses explicitly permit it.
 
 ## License
 
-License: **TBD**. Choose and add a license before publishing or distributing releases. Ensure the application code, QML theme, icons, fonts, and bundled assets each have compatible licenses.
+The application license and the source theme's license are separate matters. Choose a license for original application code, and preserve the selected theme's original license and notices in any managed derivative. Verify that modification and redistribution are permitted before publishing binaries or source bundles.
