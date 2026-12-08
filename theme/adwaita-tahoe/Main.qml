@@ -205,6 +205,7 @@ Rectangle {
                         }
                     }
                     onCurrentIndexChanged: root.updateAvatar()
+                    onCurrentItemChanged: root.updateAvatar()
                 }
 
                 TextField {
