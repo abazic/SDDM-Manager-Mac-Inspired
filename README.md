@@ -368,7 +368,7 @@ Do not use the development command to apply system changes. During UI developmen
 - [x] Follow GNOME light/dark, accent-color, and high-contrast preferences using Libadwaita defaults.
 - [ ] Establish final Tahoe-inspired visual polish while preserving GNOME accessibility.
 
-The UI foundation now includes local wallpaper selection and clock-size persistence. These settings still do not modify SDDM: the apply backend, wallpaper installation into a greeter-readable path, and live preview remain future milestones.
+The UI foundation now includes local wallpaper selection, an in-app image preview, and clock-size persistence. These settings still do not modify SDDM: the apply backend, wallpaper installation into a greeter-readable path, and isolated SDDM live preview remain future milestones.
 
 ### Phase 2 — Bundled SDDM theme
 - [ ] Create the Adwaita Tahoe QML theme.
