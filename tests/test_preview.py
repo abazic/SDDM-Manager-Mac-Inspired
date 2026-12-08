@@ -3,7 +3,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from adwaita_sddm_manager.preview import start_preview
 
@@ -25,11 +25,12 @@ class PreviewTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             process = Mock()
             process.poll.return_value = None
+            popen = Mock(return_value=process)
             session = start_preview(
                 {"lock_screen": {"clock_size": 108}},
                 theme_source=make_theme(directory),
                 greeter_binary="/usr/bin/sddm-greeter-qt6",
-                popen=Mock(return_value=process),
+                popen=popen,
             )
             root = session.theme_directory.parent
             try:
@@ -38,7 +39,13 @@ class PreviewTests(unittest.TestCase):
                     "clockSize=108",
                     (session.theme_directory / "theme.conf.user").read_text(),
                 )
-                args, kwargs = session.process.call_args if hasattr(session.process, "call_args") else (None, None)
+                args, kwargs = popen.call_args
+                self.assertEqual(
+                    args[0][:3],
+                    ["/usr/bin/sddm-greeter-qt6", "--test-mode", "--theme"],
+                )
+                self.assertEqual(kwargs["stdin"], subprocess.DEVNULL)
+                self.assertTrue(kwargs["start_new_session"])
                 self.assertTrue(session.is_running)
             finally:
                 session.close()
@@ -48,8 +55,9 @@ class PreviewTests(unittest.TestCase):
 
     def test_missing_binary_is_reported(self):
         with tempfile.TemporaryDirectory() as directory:
-            with self.assertRaises(FileNotFoundError):
-                start_preview({}, theme_source=make_theme(directory), popen=Mock())
+            with patch("adwaita_sddm_manager.preview.shutil.which", return_value=None):
+                with self.assertRaises(FileNotFoundError):
+                    start_preview({}, theme_source=make_theme(directory), popen=Mock())
 
     def test_symlink_in_theme_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
