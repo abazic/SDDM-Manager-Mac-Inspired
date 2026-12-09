@@ -45,8 +45,10 @@ Row {
                 var t = tb, w = width / sx
                 var L = t/2, R = w - t/2, T = t/2, B = h - t/2
                 var x = w/2, r = (R - L)/2, M = h*0.49
-                // Curve (hook) height grows with the digit, never overlapping.
-                var v = Math.min(Math.max(r * 1.25, h * 0.22), (M - T) * 0.47)
+                // Curve height stays fixed; the extra height goes into the
+                // straight vertical tail (hk) of each hook.
+                var v = Math.min(r * 1.3, (M - T) * 0.47)
+                var hk = Math.max(0, Math.min(h * 0.17, (M - T) - 2*v - t*1.2))
                 var k = 0.62        // above 0.55 gives SF's squarer shoulders
 
                 c.reset()
@@ -89,7 +91,7 @@ Row {
                     c.closePath()
                 }
                 function six() {
-                    move(R, T + v*0.9)
+                    move(R, T + v*0.9 + hk); line(R, T + v*0.9)
                     curve(x, T, false); curve(L, T + v, true)
                     line(L, B - v)
                     curve(x, B, false); curve(R, B - v, true)
@@ -107,7 +109,7 @@ Row {
                     break
                 }
                 case "2":
-                    move(L, T + v*1.05)
+                    move(L, T + v*1.05 + hk); line(L, T + v*1.05)
                     curve(x, T, false); curve(R, T + v, true)
                     var ex = x + r*0.1, ey = M + (B - M)*0.3, fx = L + t*0.15
                     // second control point lies on the straight leg: no kink
@@ -116,7 +118,7 @@ Row {
                     line(w, B)
                     break
                 case "3":
-                    move(L + t*0.05, T + v*0.85)
+                    move(L + t*0.05, T + v*0.85 + hk); line(L + t*0.05, T + v*0.85)
                     curve(x, T, false); curve(R - r*0.08, T + v, true)
                     line(R - r*0.08, M - v)
                     curve(x - r*0.1, M, false)
@@ -125,6 +127,7 @@ Row {
                     line(R, B - v)
                     curve(x, B, false)
                     curve(L, B - v*0.85, true)
+                    line(L, B - v*0.85 - hk)
                     break
                 case "4": {
                     var s4 = R - r*0.45, bar = h*0.7
@@ -142,6 +145,7 @@ Row {
                     line(R, B - v)
                     curve(x, B, false)
                     curve(L, B - v*0.85, true)
+                    line(L, B - v*0.85 - hk)
                     break
                 case "6": six(); break
                 case "7":
