@@ -27,7 +27,7 @@ ColumnLayout {
     spacing: 2
 
     property int clockSize: 100
-    property string clockStyle: "font"  // "font" = original SF label, "stretched" = same font scaled taller, "tall" = drawn digits
+    property string clockStyle: "font"  // "font" = original SF label, "stretched" = original outlines, vertical parts lengthened, "tall" = drawn digits
     property int clockStretch: 96       // digit height, percent of clockSize (96 = original SF size)
     property int clockThickness: 17     // stroke width, percent of clockSize
     property real maxDigitHeight: 400
@@ -62,28 +62,15 @@ ColumnLayout {
         Layout.alignment: Qt.AlignHCenter
         font.family: fontbold.name
     }
-    // The real SF glyphs scaled vertically: clockStretch 96 = original height.
-    // Horizontal strokes get thicker along with it, vertical ones do not.
-    Item {
-        id: stretchBox
+    // The real SF outlines; only their straight vertical parts get longer.
+    ShapedDigits {
         visible: clockStyle === "stretched"
-        readonly property real yScale: Math.max(1, Math.min(
-            clockStretch / 96, maxDigitHeight / Math.max(1, stretchedLabel.implicitHeight)))
-        implicitWidth: stretchedLabel.implicitWidth
-        implicitHeight: stretchedLabel.implicitHeight * yScale
+        time: Qt.formatDateTime(now, "HH:mm")
+        digitWidth: clockSize * 0.72
+        digitHeight: Math.min(clockSize * clockStretch / 100, maxDigitHeight)
+        opacity: 0.5
         Layout.alignment: Qt.AlignHCenter
-        Label {
-            id: stretchedLabel
-            text: Qt.formatDateTime(now, "hh:mm")
-            color: "white"
-            opacity: 0.5
-            style: softwareRendering ? Text.Outline : Text.Normal
-            styleColor: softwareRendering ? ColorScope.backgroundColor : "transparent"
-            font.pointSize: clockSize
-            font.bold: true
-            font.family: fontbold.name
-            transform: Scale { yScale: stretchBox.yScale }
-        }
+        Layout.topMargin: stroke
     }
     TallDigits {
         visible: clockStyle === "tall"

@@ -439,9 +439,9 @@ class MainWindow(Adw.ApplicationWindow):
 
             style_row = Adw.ComboRow()
             style_row.set_title("Digit style")
-            style_row.set_subtitle("Font: original. Stretched: same font scaled taller. Tall: drawn digits")
+            style_row.set_subtitle("Font: original. Stretched: original shapes, vertical parts lengthened. Tall: drawn digits")
             style_values = ["font", "stretched", "tall"]
-            style_row.set_model(Gtk.StringList.new(["Font (original)", "Font stretched", "Tall (drawn)"]))
+            style_row.set_model(Gtk.StringList.new(["Font (original)", "Font, lengthened", "Tall (drawn)"]))
             current = self.settings.get("lock_screen", "clock_style")
             style_row.set_selected(style_values.index(current) if current in style_values else 0)
             clock.add(style_row)
@@ -449,7 +449,7 @@ class MainWindow(Adw.ApplicationWindow):
             shape_rows = []
             for key, title, subtitle, minimum, maximum in (
                 ("clock_stretch", "Digit height",
-                 "Percent of clock size; 96 is the original size", 90, 400),
+                 "Percent of clock size; Lengthened never goes below its shortest shape", 90, 400),
                 ("clock_thickness", "Digit thickness",
                  "Percent of clock size; above 17 only vertical strokes widen", 8, 24),
             ):
