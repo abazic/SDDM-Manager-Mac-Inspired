@@ -437,13 +437,34 @@ class MainWindow(Adw.ApplicationWindow):
             row.add_suffix(spin)
             clock.add(row)
 
+            style_row = Adw.ComboRow()
+            style_row.set_title("Digit style")
+            style_row.set_subtitle("Font is the original SF look; Tall draws stretchable digits")
+            style_values = ["font", "tall"]
+            style_row.set_model(Gtk.StringList.new(["Font (original)", "Tall (drawn)"]))
+            current = self.settings.get("lock_screen", "clock_style")
+            style_row.set_selected(style_values.index(current) if current in style_values else 0)
+            clock.add(style_row)
+
+            shape_rows = []
             for key, title, subtitle, minimum, maximum in (
                 ("clock_stretch", "Digit height",
                  "Percent of clock size; 96 is the original size", 90, 400),
                 ("clock_thickness", "Digit thickness",
                  "Percent of clock size; above 17 only vertical strokes widen", 8, 24),
             ):
-                self._spin_row(clock, title, subtitle, key, minimum, maximum)
+                shape_rows.append(
+                    self._spin_row(clock, title, subtitle, key, minimum, maximum)
+                )
+
+            def on_style(widget, *_):
+                value = style_values[widget.get_selected()]
+                self.settings.set("lock_screen", "clock_style", value)
+                for shape_row in shape_rows:
+                    shape_row.set_sensitive(value == "tall")
+
+            style_row.connect("notify::selected", on_style)
+            on_style(style_row)
 
             return page
 
@@ -465,6 +486,7 @@ class MainWindow(Adw.ApplicationWindow):
         )
         row.add_suffix(spin)
         group.add(row)
+        return row
 
     def _user_picture_page(self):
         page = self._page(

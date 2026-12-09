@@ -9,6 +9,7 @@ SCHEMA_VERSION = 2
 
 MIN_CLOCK_SIZE = 48
 MAX_CLOCK_SIZE = 160
+CLOCK_STYLES = ("font", "tall")
 
 # Both are percentages of the clock size.
 MIN_CLOCK_STRETCH = 90
@@ -29,6 +30,14 @@ class SettingsValidationError(ValueError):
 def _require_bool(value, field):
     if not isinstance(value, bool):
         raise SettingsValidationError(f"{field} must be a boolean")
+    return value
+
+
+def _require_choice(value, field, choices):
+    if value not in choices:
+        raise SettingsValidationError(
+            f"{field} must be one of: {', '.join(choices)}"
+        )
     return value
 
 
@@ -97,6 +106,11 @@ def build_theme_config(settings):
                 MIN_CLOCK_SIZE,
                 MAX_CLOCK_SIZE,
             ),
+            "clock_style": _require_choice(
+                lock.get("clock_style", "font"),
+                "clock_style",
+                CLOCK_STYLES,
+            ),
             "clock_stretch": _require_int(
                 lock.get("clock_stretch", 96),
                 "clock_stretch",
@@ -142,6 +156,7 @@ def default_theme_config():
             "wallpaper": "",
             "clock_enabled": True,
             "clock_size": 100,
+            "clock_style": "font",
             "clock_stretch": 96,
             "clock_thickness": 17,
         },

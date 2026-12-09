@@ -11,6 +11,7 @@ DEFAULTS = {
         "wallpaper": "",
         "clock_enabled": True,
         "clock_size": 100,
+        "clock_style": "font",
         "clock_stretch": 96,
         "clock_thickness": 17,
     },
@@ -52,7 +53,7 @@ class SettingsStore:
         if isinstance(old_lock, dict):
             for key in (
                 "wallpaper", "clock_enabled", "clock_size",
-                "clock_stretch", "clock_thickness",
+                "clock_style", "clock_stretch", "clock_thickness",
             ):
                 if key in old_lock:
                     result["lock_screen"][key] = old_lock[key]

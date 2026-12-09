@@ -273,8 +273,8 @@ Row {
     opacity: 0.8
    Rectangle {
        anchors.top: parent.top
-       anchors.topMargin: parent.height * 0.07
-       height: clock.implicitHeight
+       anchors.topMargin: clock.clockStyle === "tall" ? parent.height * 0.07 : 0
+       height: clock.clockStyle === "tall" ? clock.implicitHeight : 300
        width: 400
        anchors.horizontalCenter: parent.horizontalCenter
        color: "transparent"
@@ -284,13 +284,16 @@ Row {
                      ? config.showClock : true
             clockSize: config.clockSize !== undefined
                        ? config.clockSize : 100
+            clockStyle: config.clockStyle !== undefined
+                        ? String(config.clockStyle) : "font"
             clockStretch: config.clockStretch !== undefined
                           ? Number(config.clockStretch) : 96
             clockThickness: config.clockThickness !== undefined
                             ? Number(config.clockThickness) : 17
             maxDigitHeight: identclock.height * 0.38
             anchors.horizontalCenter: parent.horizontalCenter
-            anchors.top: parent.top
+            anchors.top: clockStyle === "tall" ? parent.top : undefined
+            anchors.bottom: clockStyle === "tall" ? undefined : parent.bottom
         }
 }
 }

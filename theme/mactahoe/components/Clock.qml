@@ -27,6 +27,7 @@ ColumnLayout {
     spacing: 2
 
     property int clockSize: 100
+    property string clockStyle: "font"  // "font" = original SF label, "tall" = drawn digits
     property int clockStretch: 96       // digit height, percent of clockSize (96 = original SF size)
     property int clockThickness: 17     // stroke width, percent of clockSize
     property real maxDigitHeight: 400
@@ -49,7 +50,20 @@ ColumnLayout {
         font.family: fontbold.name
 
     }
+    Label {
+        visible: clockStyle !== "tall"
+        text: Qt.formatDateTime(now, "hh:mm")
+        color: "white"
+        opacity: 0.5
+        style: softwareRendering ? Text.Outline : Text.Normal
+        styleColor: softwareRendering ? ColorScope.backgroundColor : "transparent"
+        font.pointSize: clockSize
+        font.bold: true
+        Layout.alignment: Qt.AlignHCenter
+        font.family: fontbold.name
+    }
     TallDigits {
+        visible: clockStyle === "tall"
         time: Qt.formatDateTime(now, "HH:mm")
         digitWidth: clockSize * 0.72
         digitHeight: Math.max(digitWidth * 1.2,
