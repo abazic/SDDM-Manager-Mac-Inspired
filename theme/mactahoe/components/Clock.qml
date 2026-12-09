@@ -55,6 +55,7 @@ ColumnLayout {
         digitHeight: Math.max(digitWidth * 2,
                               Math.min(clockSize * clockStretch / 100, maxDigitHeight))
         thickness: clockSize * clockThickness / 100
+        crossThickness: clockSize * 0.17   // horizontal strokes stop growing here
         opacity: 0.5
         Layout.alignment: Qt.AlignHCenter
         Layout.topMargin: thickness

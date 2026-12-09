@@ -1,14 +1,16 @@
 import QtQuick
 
-// Digits drawn as strokes: the straight parts get longer with digitHeight,
-// while stroke thickness and curve radius stay the same.
+// Digits drawn as strokes. digitHeight lengthens the straight parts and the
+// hooks. thickness widens only the vertical strokes: horizontal strokes stay
+// at crossThickness (or thickness, when that is smaller).
 Row {
     id: digits
 
     property string time: "00:00"
     property real digitWidth: 70
     property real digitHeight: 240      // at least 2 * digitWidth
-    property real thickness: 17
+    property real thickness: 17         // width of vertical strokes
+    property real crossThickness: 17    // height of horizontal strokes (upper limit)
     property color color: "white"
 
     spacing: thickness
@@ -30,14 +32,21 @@ Row {
             Connections {
                 target: digits
                 function onThicknessChanged() { requestPaint() }
+                function onCrossThicknessChanged() { requestPaint() }
             }
 
             onPaint: {
-                var c = getContext("2d"), w = width, h = height, t = digits.thickness
+                var c = getContext("2d"), h = height
+                // Everything is drawn in a space squeezed horizontally by sx, then
+                // scaled back: vertical strokes come out thickness wide, horizontal
+                // ones t (= tb) high.
+                var tb = Math.min(digits.crossThickness, digits.thickness)
+                var sx = digits.thickness / tb
+                var t = tb, w = width / sx
                 var L = t/2, R = w - t/2, T = t/2, B = h - t/2
                 var x = w/2, r = (R - L)/2, M = h*0.49
-                // Curve height: slightly taller than a circle, never overlapping.
-                var v = Math.min(r * 1.25, (M - T) / 2)
+                // Curve (hook) height grows with the digit, never overlapping.
+                var v = Math.min(Math.max(r * 1.25, h * 0.22), (M - T) * 0.47)
                 var k = 0.62        // above 0.55 gives SF's squarer shoulders
 
                 c.reset()
@@ -49,13 +58,15 @@ Row {
                 c.miterLimit = 3
 
                 if (glyph === ":") {
+                    var dot = (digits.thickness + tb) / 2 * 0.62
                     for (var i = 0; i < 2; i++) {
                         c.beginPath()
-                        c.arc(x, h * (0.34 + i * 0.32), t * 0.62, 0, 2*Math.PI)
+                        c.arc(width/2, h * (0.34 + i * 0.32), dot, 0, 2*Math.PI)
                         c.fill()
                     }
                     return
                 }
+                c.scale(sx, 1)
 
                 // Quarter curve from the current point to (ex, ey),
                 // leaving it horizontally (flat = true) or vertically.
@@ -91,8 +102,8 @@ Row {
                 case "0": bowl(T, B, r, Math.min(r * 1.45, (B - T) / 2)); break
                 case "1": {
                     var stem = x + r*0.3
-                    // flag, then a stem running to the bottom edge
-                    move(stem - r*1.15, T + r*0.85); line(stem, T); line(stem, h)
+                    // flag (grows with the height), then a stem to the bottom edge
+                    move(stem - r*1.15, T + Math.max(r*0.85, h*0.15)); line(stem, T); line(stem, h)
                     break
                 }
                 case "2":

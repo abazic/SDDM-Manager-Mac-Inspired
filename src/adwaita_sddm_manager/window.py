@@ -441,7 +441,7 @@ class MainWindow(Adw.ApplicationWindow):
                 ("clock_stretch", "Digit height",
                  "Percent of clock size; limited on short screens", 140, 400),
                 ("clock_thickness", "Digit thickness",
-                 "Percent of clock size", 8, 24),
+                 "Percent of clock size; above 17 only vertical strokes widen", 8, 24),
             ):
                 self._spin_row(clock, title, subtitle, key, minimum, maximum)
 
