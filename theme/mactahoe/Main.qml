@@ -285,7 +285,7 @@ Row {
             clockSize: config.clockSize !== undefined
                        ? config.clockSize : 100
             clockStretch: config.clockStretch !== undefined
-                          ? Number(config.clockStretch) : 240
+                          ? Number(config.clockStretch) : 140
             clockThickness: config.clockThickness !== undefined
                             ? Number(config.clockThickness) : 17
             maxDigitHeight: identclock.height * 0.38

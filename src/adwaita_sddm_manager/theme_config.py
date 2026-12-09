@@ -98,7 +98,7 @@ def build_theme_config(settings):
                 MAX_CLOCK_SIZE,
             ),
             "clock_stretch": _require_int(
-                lock.get("clock_stretch", 240),
+                lock.get("clock_stretch", 140),
                 "clock_stretch",
                 MIN_CLOCK_STRETCH,
                 MAX_CLOCK_STRETCH,
@@ -142,7 +142,7 @@ def default_theme_config():
             "wallpaper": "",
             "clock_enabled": True,
             "clock_size": 100,
-            "clock_stretch": 240,
+            "clock_stretch": 140,
             "clock_thickness": 17,
         },
         "user_picture": {

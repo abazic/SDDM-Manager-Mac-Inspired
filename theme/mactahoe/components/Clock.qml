@@ -27,7 +27,7 @@ ColumnLayout {
     spacing: 2
 
     property int clockSize: 100
-    property int clockStretch: 240      // digit height, percent of clockSize
+    property int clockStretch: 140      // digit height, percent of clockSize
     property int clockThickness: 17     // stroke width, percent of clockSize
     property real maxDigitHeight: 400
     property date now: new Date()
