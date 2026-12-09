@@ -11,7 +11,7 @@ DEFAULTS = {
         "wallpaper": "",
         "clock_enabled": True,
         "clock_size": 100,
-        "clock_stretch": 140,
+        "clock_stretch": 96,
         "clock_thickness": 17,
     },
     "user_picture": {

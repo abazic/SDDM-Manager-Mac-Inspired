@@ -439,7 +439,7 @@ class MainWindow(Adw.ApplicationWindow):
 
             for key, title, subtitle, minimum, maximum in (
                 ("clock_stretch", "Digit height",
-                 "Percent of clock size; limited on short screens", 140, 400),
+                 "Percent of clock size; 96 is the original size", 90, 400),
                 ("clock_thickness", "Digit thickness",
                  "Percent of clock size; above 17 only vertical strokes widen", 8, 24),
             ):

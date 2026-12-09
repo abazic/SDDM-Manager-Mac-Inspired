@@ -7,8 +7,8 @@ Row {
     id: digits
 
     property string time: "00:00"
-    property real digitWidth: 70
-    property real digitHeight: 240      // at least 2 * digitWidth
+    property real digitWidth: 72
+    property real digitHeight: 96       // original SF digit height at clock size 100
     property real thickness: 17         // width of vertical strokes
     property real crossThickness: 17    // height of horizontal strokes (upper limit)
     property color color: "white"

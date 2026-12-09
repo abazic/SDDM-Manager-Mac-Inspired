@@ -27,7 +27,7 @@ ColumnLayout {
     spacing: 2
 
     property int clockSize: 100
-    property int clockStretch: 140      // digit height, percent of clockSize
+    property int clockStretch: 96       // digit height, percent of clockSize (96 = original SF size)
     property int clockThickness: 17     // stroke width, percent of clockSize
     property real maxDigitHeight: 400
     property date now: new Date()
@@ -51,8 +51,8 @@ ColumnLayout {
     }
     TallDigits {
         time: Qt.formatDateTime(now, "HH:mm")
-        digitWidth: clockSize * 0.7
-        digitHeight: Math.max(digitWidth * 2,
+        digitWidth: clockSize * 0.72
+        digitHeight: Math.max(digitWidth * 1.2,
                               Math.min(clockSize * clockStretch / 100, maxDigitHeight))
         thickness: clockSize * clockThickness / 100
         crossThickness: clockSize * 0.17   // horizontal strokes stop growing here
