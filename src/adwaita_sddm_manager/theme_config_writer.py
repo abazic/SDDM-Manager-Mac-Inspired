@@ -93,7 +93,6 @@ def serialize_theme_config(settings):
         ("clockSize", lock["clock_size"]),
         ("clockStyle", lock["clock_style"]),
         ("clockStretch", lock["clock_stretch"]),
-        ("clockThickness", lock["clock_thickness"]),
         ("showUserPictures", user["enabled"]),
         ("avatarSize", user["size"]),
         ("showRestart", power["restart"]),

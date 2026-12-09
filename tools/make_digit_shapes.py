@@ -3,7 +3,7 @@
 
 angka.svg holds three rows of outlined digits 0-9 (traced from a variable-height
 typeface). Only the tallest row is used. For each digit we find the vertical
-bands whose outline is straight (hook tails, stems, diagonals); TallDigits.qml
+bands whose outline is straight (hook tails, stems, diagonals); ShapedDigits.qml
 stretches only those bands, so curves and stroke thickness never distort.
 
 Usage: python3 tools/make_digit_shapes.py [angka.svg] [DigitShapes.qml]

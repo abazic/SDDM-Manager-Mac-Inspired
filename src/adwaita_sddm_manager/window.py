@@ -439,32 +439,23 @@ class MainWindow(Adw.ApplicationWindow):
 
             style_row = Adw.ComboRow()
             style_row.set_title("Digit style")
-            style_row.set_subtitle("Font: original. Stretched: original shapes, vertical parts lengthened. Tall: drawn digits")
-            style_values = ["font", "stretched", "tall"]
-            style_row.set_model(Gtk.StringList.new(["Font (original)", "Font, lengthened", "Tall (drawn)"]))
+            style_row.set_subtitle("Font: original. Lengthened: original shapes, vertical parts made longer")
+            style_values = ["font", "stretched"]
+            style_row.set_model(Gtk.StringList.new(["Font (original)", "Font, lengthened"]))
             current = self.settings.get("lock_screen", "clock_style")
             style_row.set_selected(style_values.index(current) if current in style_values else 0)
             clock.add(style_row)
 
-            shape_rows = []
-            for key, title, subtitle, minimum, maximum in (
-                ("clock_stretch", "Digit height",
-                 "Percent of clock size; Lengthened never goes below its shortest shape", 90, 400),
-                ("clock_thickness", "Digit thickness",
-                 "Percent of clock size; above 17 only vertical strokes widen", 8, 24),
-            ):
-                shape_rows.append(
-                    self._spin_row(clock, title, subtitle, key, minimum, maximum)
-                )
+            height_row = self._spin_row(
+                clock, "Digit height",
+                "Percent of clock size; Lengthened never goes below its shortest shape",
+                "clock_stretch", 90, 400,
+            )
 
             def on_style(widget, *_):
                 value = style_values[widget.get_selected()]
                 self.settings.set("lock_screen", "clock_style", value)
-                # height applies to stretched and tall; thickness only to tall
-                for shape_row, only_tall in zip(shape_rows, (False, True)):
-                    shape_row.set_sensitive(
-                        value == "tall" or (value == "stretched" and not only_tall)
-                    )
+                height_row.set_sensitive(value == "stretched")
 
             style_row.connect("notify::selected", on_style)
             on_style(style_row)

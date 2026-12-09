@@ -9,13 +9,11 @@ SCHEMA_VERSION = 2
 
 MIN_CLOCK_SIZE = 48
 MAX_CLOCK_SIZE = 160
-CLOCK_STYLES = ("font", "stretched", "tall")
+CLOCK_STYLES = ("font", "stretched")
 
 # Both are percentages of the clock size.
 MIN_CLOCK_STRETCH = 90
 MAX_CLOCK_STRETCH = 400
-MIN_CLOCK_THICKNESS = 8
-MAX_CLOCK_THICKNESS = 24
 
 MIN_AVATAR_SIZE = 40
 MAX_AVATAR_SIZE = 160
@@ -117,12 +115,6 @@ def build_theme_config(settings):
                 MIN_CLOCK_STRETCH,
                 MAX_CLOCK_STRETCH,
             ),
-            "clock_thickness": _require_int(
-                lock.get("clock_thickness", 17),
-                "clock_thickness",
-                MIN_CLOCK_THICKNESS,
-                MAX_CLOCK_THICKNESS,
-            ),
         },
         "user_picture": {
             "enabled": _require_bool(
@@ -158,7 +150,6 @@ def default_theme_config():
             "clock_size": 100,
             "clock_style": "font",
             "clock_stretch": 96,
-            "clock_thickness": 17,
         },
         "user_picture": {
             "enabled": True,

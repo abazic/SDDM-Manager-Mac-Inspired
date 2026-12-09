@@ -27,9 +27,8 @@ ColumnLayout {
     spacing: 2
 
     property int clockSize: 100
-    property string clockStyle: "font"  // "font" = original SF label, "stretched" = original outlines, vertical parts lengthened, "tall" = drawn digits
+    property string clockStyle: "font"  // "font" = original SF label, "stretched" = original outlines, vertical parts lengthened
     property int clockStretch: 96       // digit height, percent of clockSize (96 = original SF size)
-    property int clockThickness: 17     // stroke width, percent of clockSize
     property real maxDigitHeight: 400
     property date now: new Date()
         FontLoader {
@@ -71,18 +70,6 @@ ColumnLayout {
         opacity: 0.5
         Layout.alignment: Qt.AlignHCenter
         Layout.topMargin: stroke
-    }
-    TallDigits {
-        visible: clockStyle === "tall"
-        time: Qt.formatDateTime(now, "HH:mm")
-        digitWidth: clockSize * 0.72
-        digitHeight: Math.max(digitWidth * 1.2,
-                              Math.min(clockSize * clockStretch / 100, maxDigitHeight))
-        thickness: clockSize * clockThickness / 100
-        crossThickness: clockSize * 0.17   // horizontal strokes stop growing here
-        opacity: 0.5
-        Layout.alignment: Qt.AlignHCenter
-        Layout.topMargin: thickness
     }
     Timer {
         interval: 1000

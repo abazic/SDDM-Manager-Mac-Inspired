@@ -13,7 +13,6 @@ DEFAULTS = {
         "clock_size": 100,
         "clock_style": "font",
         "clock_stretch": 96,
-        "clock_thickness": 17,
     },
     "user_picture": {
         "enabled": True,
@@ -53,10 +52,13 @@ class SettingsStore:
         if isinstance(old_lock, dict):
             for key in (
                 "wallpaper", "clock_enabled", "clock_size",
-                "clock_style", "clock_stretch", "clock_thickness",
+                "clock_style", "clock_stretch",
             ):
                 if key in old_lock:
                     result["lock_screen"][key] = old_lock[key]
+            # The drawn "tall" style was removed; its closest match is "stretched".
+            if result["lock_screen"].get("clock_style") == "tall":
+                result["lock_screen"]["clock_style"] = "stretched"
 
         if isinstance(old_picture, dict):
             if "enabled" in old_picture:

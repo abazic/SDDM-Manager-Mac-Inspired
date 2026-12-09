@@ -288,8 +288,6 @@ Row {
                         ? String(config.clockStyle) : "font"
             clockStretch: config.clockStretch !== undefined
                           ? Number(config.clockStretch) : 96
-            clockThickness: config.clockThickness !== undefined
-                            ? Number(config.clockThickness) : 17
             maxDigitHeight: identclock.height * 0.38
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.top: clockStyle !== "font" ? parent.top : undefined
