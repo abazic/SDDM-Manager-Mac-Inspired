@@ -19,6 +19,8 @@ class ClockShapeTests(unittest.TestCase):
     def test_tall_style_and_invalid_style(self):
         text = serialize_theme_config({"lock_screen": {"clock_style": "tall"}})
         self.assertIn("clockStyle=tall\n", text)
+        text = serialize_theme_config({"lock_screen": {"clock_style": "stretched"}})
+        self.assertIn("clockStyle=stretched\n", text)
         with self.assertRaises(SettingsValidationError):
             serialize_theme_config({"lock_screen": {"clock_style": "x"}})
 

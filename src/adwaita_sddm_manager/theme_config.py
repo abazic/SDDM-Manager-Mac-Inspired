@@ -9,7 +9,7 @@ SCHEMA_VERSION = 2
 
 MIN_CLOCK_SIZE = 48
 MAX_CLOCK_SIZE = 160
-CLOCK_STYLES = ("font", "tall")
+CLOCK_STYLES = ("font", "stretched", "tall")
 
 # Both are percentages of the clock size.
 MIN_CLOCK_STRETCH = 90
